@@ -1,0 +1,16 @@
+{
+  "name": "Sistem Informasi Sekolah & Madrasah",
+  "short_name": "SIM Sekolah",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f0f5f3",
+  "theme_color": "#1b6b58",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/8074/8074788.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
