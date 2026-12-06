@@ -60,7 +60,10 @@ tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--hl)}td.n{text-a
 .empty{padding:34px 20px;text-align:center;color:var(--mut)}
 .paper{background:var(--card);border:1px solid var(--bd);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:18px}
 .badge{display:inline-block;padding:2px 10px;border-radius:12px;background:var(--hl);color:var(--pri);font-size:12px;font-weight:600}
-.badge.warn{background:rgba(217,119,6,.15);color:var(--warn)}.badge.ok{background:rgba(31,168,85,.15);color:var(--wa)}
+.badge.warn{background:rgba(217,119,6,.15);color:var(--warn)}.badge.ok{background:rgba(31,168,85,.15);color:var(--wa)}.badge.dan{background:rgba(200,62,62,.15);color:var(--dan)}
+.prog-bg{width:110px;height:8px;background:var(--bd);border-radius:99px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:8px}
+.prog-fill{height:100%;background:var(--pri);border-radius:99px;transition:width .4s ease}
+.prog-fill.warn{background:var(--warn)}.prog-fill.dan{background:var(--dan)}
 .note{background:var(--hl);border-left:4px solid var(--pri);border-radius:9px;padding:11px 14px;margin-bottom:14px;color:var(--tx);font-size:13px}
 .bio-box{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 16px;border:1.5px dashed var(--pri);border-radius:16px;background:var(--hl);margin-bottom:18px}
 .bio-btn{width:86px;height:86px;border-radius:50%;background:var(--pri);color:var(--prit);border:0;font-size:38px;cursor:pointer;display:flex;align-items:center;justify-content:center;animation:pulseScan 2.4s infinite;transition:transform .2s;margin:10px 0}
@@ -122,7 +125,7 @@ const M = {
   siswa: { l: 'Data Siswa', g: 'Administrasi', f: [['nis', 'NIS', 't'], ['nama', 'Nama Lengkap', 't'], ['jk', 'JK', 's', ['L', 'P']], ['kelas', 'Kelas', 'r', 'kelas'], ['tmp', 'Tempat Lahir', 't'], ['tgl', 'Tgl Lahir', 'd'], ['ortu', 'Nama Orang Tua/Wali', 't'], ['hp', 'No HP / WA', 't'], ['alamat', 'Alamat', 'x'], ['status', 'Status', 's', ['Aktif', 'Lulus', 'Pindah', 'Keluar', 'Cuti']]], c: ['nis', 'nama', 'jk', 'kelas', 'ortu', 'hp', 'status'] },
   guru: { l: 'Guru & Tendik', g: 'Administrasi', f: [['nip', 'NIP/NUPTK', 't'], ['nama', 'Nama Lengkap', 't'], ['jk', 'JK', 's', ['L', 'P']], ['sts', 'Kepegawaian', 's', ['PNS', 'PPPK', 'GTY', 'GTT', 'PTY', 'PTT', 'Honorer']], ['tugas', 'Jabatan / Tugas', 't'], ['mapel', 'Mapel Diampu', 't'], ['hp', 'No HP / WA', 't'], ['sert', 'Sertifikasi', 's', ['Sudah', 'Belum']], ['aktif', 'Status', 's', ['Aktif', 'Nonaktif', 'Cuti']]], c: ['nip', 'nama', 'sts', 'tugas', 'mapel', 'hp', 'aktif'] },
   kelas: { l: 'Kelas / Rombel', g: 'Administrasi', f: [['nama', 'Nama Kelas', 't'], ['tingkat', 'Tingkat', 't'], ['wali', 'Wali Kelas', 'r', 'guru'], ['ruang', 'Ruang', 't'], ['kap', 'Kapasitas', 'n']] },
-  mapel: { l: 'Mata Pelajaran', g: 'Administrasi', f: [['kode', 'Kode', 't'], ['nama', 'Nama Mapel', 't'], ['kel', 'Kelompok', 's', ['Umum', 'Agama', 'Muatan Lokal', 'Diniyah', 'Ekskul']], ['kkm', 'KKM', 'n'], ['guru', 'Guru Pengampu', 'r', 'guru']] },
+  mapel: { l: 'Mata Pelajaran', g: 'Administrasi', f: [['kode', 'Kode', 't'], ['nama', 'Nama Mapel', 't'], ['kel', 'Kelompok', 's', ['Umum', 'Agama', 'Muatan Lokal', 'Diniyah', 'Ekskul']], ['kkm', 'KKM', 'n'], ['targetTuntas', 'Target Ketuntasan (%)', 'n'], ['guru', 'Guru Pengampu', 'r', 'guru']] },
   jadwal: { l: 'Jadwal Pelajaran', g: 'Administrasi', f: [['hari', 'Hari', 's', ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Ahad']], ['jam', 'Jam/Waktu', 't'], ['kelas', 'Kelas', 'r', 'kelas'], ['mapel', 'Mapel', 'r', 'mapel'], ['guru', 'Guru', 'r', 'guru']] },
   kegiatan: { l: 'Agenda Kegiatan', g: 'Administrasi', f: [['mulai', 'Mulai', 'd'], ['selesai', 'Selesai', 'd'], ['nama', 'Kegiatan', 't'], ['kat', 'Kategori', 's', ['Akademik', 'Keagamaan', 'Kesiswaan', 'Administrasi', 'Rapat', 'Libur']], ['pj', 'Penanggung Jawab', 't'], ['status', 'Status', 's', ['Rencana', 'Terlaksana', 'Ditunda', 'Batal']]] },
   surat: { l: 'Arsip Surat', g: 'Administrasi', f: [['tgl', 'Tanggal', 'd'], ['jenis', 'Jenis', 's', ['Masuk', 'Keluar']], ['nomor', 'Nomor Surat', 't'], ['asal', 'Asal/Tujuan', 't'], ['hal', 'Perihal', 't'], ['status', 'Status', 's', ['Proses', 'Selesai']]] },
@@ -154,6 +157,8 @@ const SET = [
   ['ta', 'Tahun Ajaran Aktif', 't'],
   ['smt', 'Semester Aktif', 's', ['Ganjil', 'Genap']],
   ['kkm', 'KKM Default', 'n'],
+  ['targetTuntas', 'Target Ketuntasan Belajar (%)', 'n'],
+  ['targetHadir', 'Target Kehadiran Siswa (%)', 'n'],
   ['bA', 'Batas Predikat A', 'n'],
   ['bB', 'Batas Predikat B', 'n'],
   ['bC', 'Batas Predikat C', 'n']
@@ -162,6 +167,7 @@ const SET = [
 const NAV = [
   ['Portal & Layanan', [['portal', '🏠 Portal Siswa & Wali'], ['biometrik', '🧬 Absen Biometrik'], ['aduan', '💬 Laporan & Aduan WA']]],
   ['Ringkasan & Akademik', [['dash', '📊 Dashboard Utama'], ['absen', '✅ Absensi Kelas'], ['rapor', '📑 Rekap Rapor'], ['cetak', '🖨️ Cetak Rapor']]],
+  ['Evaluasi', [['evalcapai', '📈 Target Belajar & Kehadiran']]],
   ['Sistem & Keamanan', [['akun', '🔐 Akun & Jabatan'], ['set', '⚙️ Identitas & Logo Instansi'], ['log', '🕒 Riwayat Aktivitas']]]
 ];
 for (const k in M) {
@@ -186,7 +192,6 @@ const RL = {
   wali: 'Wali Murid'
 };
 
-// 4 Kartu Pintu Masuk Utama (Kepsek, Guru & TU tergabung dalam PTK / Pegawai)
 const LOGIN_CARDS = [
   { id: 'admin', ico: '🛡️', title: 'Administrator', desc: 'Akses penuh sistem & pengaturan', code: 'ADMIN123' },
   { id: 'ptk', ico: '👨‍🏫', title: 'PTK / Pegawai', desc: 'Kepsek, Guru & TU (deteksi jabatan)', code: 'GURU01' },
@@ -207,9 +212,9 @@ const ROLE_ICO = { admin: '🛡️', kepsek: '🎓', guru: '👨‍🏫', tendik
 const PTK_ROLES = ['kepsek', 'guru', 'tendik'];
 
 const P = {
-  kepsek: { v: ['dash', 'biometrik', 'aduan', 'rapor', 'cetak', 'log', ...Object.keys(M)], w: ['supervisi', 'program', 'kegiatan', 'surat', 'aduan'] },
-  guru: { v: ['dash', 'biometrik', 'aduan', 'absen', 'rapor', 'cetak', 'siswa', 'kelas', 'mapel', 'jadwal', 'kegiatan', 'nilai', 'tahfidz', 'pelanggaran', 'prestasi', 'presensi'], w: ['absen', 'nilai', 'tahfidz', 'pelanggaran', 'prestasi', 'presensi', 'aduan'] },
-  tendik: { v: ['dash', 'biometrik', 'aduan', 'cetak', 'siswa', 'guru', 'kelas', 'mapel', 'jadwal', 'kegiatan', 'surat', 'ppdb', 'bayar', 'kas', 'inv', 'unit', 'pengurus', 'presgu'], w: ['siswa', 'guru', 'kelas', 'mapel', 'jadwal', 'kegiatan', 'surat', 'ppdb', 'bayar', 'kas', 'inv', 'unit', 'pengurus', 'presgu', 'aduan'] },
+  kepsek: { v: ['dash', 'biometrik', 'aduan', 'rapor', 'cetak', 'evalcapai', 'log', ...Object.keys(M)], w: ['supervisi', 'program', 'kegiatan', 'surat', 'aduan'] },
+  guru: { v: ['dash', 'biometrik', 'aduan', 'absen', 'rapor', 'cetak', 'evalcapai', 'siswa', 'kelas', 'mapel', 'jadwal', 'kegiatan', 'nilai', 'tahfidz', 'pelanggaran', 'prestasi', 'presensi'], w: ['absen', 'nilai', 'tahfidz', 'pelanggaran', 'prestasi', 'presensi', 'aduan'] },
+  tendik: { v: ['dash', 'biometrik', 'aduan', 'cetak', 'evalcapai', 'siswa', 'guru', 'kelas', 'mapel', 'jadwal', 'kegiatan', 'surat', 'ppdb', 'bayar', 'kas', 'inv', 'unit', 'pengurus', 'presgu'], w: ['siswa', 'guru', 'kelas', 'mapel', 'jadwal', 'kegiatan', 'surat', 'ppdb', 'bayar', 'kas', 'inv', 'unit', 'pengurus', 'presgu', 'aduan'] },
   siswa: { v: ['portal', 'biometrik', 'aduan', 'cetak', 'jadwal', 'kegiatan'], w: ['aduan'] },
   wali: { v: ['portal', 'aduan', 'cetak', 'jadwal', 'kegiatan'], w: ['aduan'] }
 };
@@ -330,9 +335,11 @@ function initStorage() {
       yayasan: 'Yayasan Pendidikan Islam Al-Hidayah', alamat: 'Jl. Pendidikan No. 12, Candipuro',
       kota: 'Kabupaten Lumajang', telp: '(0334) 571234', waAdmin: '6281234567890',
       logo: '', kepala: 'Drs. H. Ahmad Fauzi, M.Pd.', ketua: 'KH. Abdul Wahid',
-      ta: '2026/2027', smt: 'Ganjil', kkm: 75, bA: 90, bB: 80, bC: 70
+      ta: '2026/2027', smt: 'Ganjil', kkm: 75, targetTuntas: 85, targetHadir: 95, bA: 90, bB: 80, bC: 70
     };
   }
+  if (!S.targetTuntas) S.targetTuntas = 85;
+  if (!S.targetHadir) S.targetHadir = 95;
 
   if (!D.accounts || !D.accounts.length) {
     D.accounts = [
@@ -352,12 +359,13 @@ function initStorage() {
     ];
     D.kelas = [
       { id: 'k1', nama: 'VII-A', tingkat: '7', wali: 'Tri Sudarmawan, S.Pd.', ruang: 'R.01', kap: 32, _t: Date.now() },
-      { id: 'k2', nama: 'VIII-A', tingkat: '8', wali: 'Nurul Hidayati, M.Pd.', ruang: 'R.02', kap: 32, _t: Date.now() }
+      { id: 'k2', nama: 'VIII-A', tingkat: '8', wali: 'Nurul Hidayati, M.Pd.', ruang: 'R.02', kap: 32, _t: Date.now() },
+      { id: 'k3', nama: 'IX-A', tingkat: '9', wali: 'Nurul Hidayati, M.Pd.', ruang: 'R.03', kap: 32, _t: Date.now() }
     ];
     D.mapel = [
-      { id: 'm1', kode: 'BIND', nama: 'Bahasa Indonesia', kel: 'Umum', kkm: 75, guru: 'Tri Sudarmawan, S.Pd.', _t: Date.now() },
-      { id: 'm2', kode: 'MTK', nama: 'Matematika', kel: 'Umum', kkm: 75, guru: 'Nurul Hidayati, M.Pd.', _t: Date.now() },
-      { id: 'm3', kode: 'THFZ', nama: 'Tahfidzul Qur\'an', kel: 'Agama', kkm: 80, guru: 'Tri Sudarmawan, S.Pd.', _t: Date.now() }
+      { id: 'm1', kode: 'BIND', nama: 'Bahasa Indonesia', kel: 'Umum', kkm: 75, targetTuntas: 85, guru: 'Tri Sudarmawan, S.Pd.', _t: Date.now() },
+      { id: 'm2', kode: 'MTK', nama: 'Matematika', kel: 'Umum', kkm: 75, targetTuntas: 80, guru: 'Nurul Hidayati, M.Pd.', _t: Date.now() },
+      { id: 'm3', kode: 'THFZ', nama: 'Tahfidzul Qur\'an', kel: 'Agama', kkm: 80, targetTuntas: 90, guru: 'Tri Sudarmawan, S.Pd.', _t: Date.now() }
     ];
     D.siswa = [
       { id: 's1', nis: '2026001', nama: 'Muhammad Rizki Pratama', jk: 'L', kelas: 'VII-A', tmp: 'Lumajang', tgl: '2013-04-12', ortu: 'Hendra Wijaya', hp: '081333444555', alamat: 'Desa Krai, Kec. Yosowilangun', status: 'Aktif', _t: Date.now() },
@@ -511,6 +519,68 @@ function form(fields, vals, onSave, title) {
 const closeM = () => $('#modal').style.display = 'none';
 $('#modal').onclick = e => { if (e.target.id === 'modal') closeM(); };
 
+// Modal Cepat Kenaikan Kelas (1 Siswa atau Massal 1 Rombel)
+function openNaikKelasModal(singleSiswa) {
+  const kelasOpts = A('kelas').map(k => k.nama);
+  const inpDari = el('select', {}, el('option', { value: '' }, '- pilih kelas asal -'), kelasOpts.map(k => el('option', { value: k }, k)));
+  const inpKe = el('select', {}, el('option', { value: '' }, '- pilih kelas tujuan / lulus -'), kelasOpts.map(k => el('option', { value: k }, k)), el('option', { value: '__LULUS__' }, '🎓 Lulus / Alumni'));
+
+  if (singleSiswa) {
+    $('#box').replaceChildren(
+      el('h3', { style: 'margin:0 0 8px;color:var(--pri)' }, '🎓 Pindah / Naik Kelas Siswa'),
+      el('div', { class: 'note' }, el('b', {}, singleSiswa.nama), ` (NIS: ${singleSiswa.nis}) — Kelas saat ini: `, el('b', {}, singleSiswa.kelas || '-')),
+      el('p', { class: 'sub', style: 'margin-bottom:10px' }, 'Seluruh data Nilai, Presensi, Pembayaran SPP, dan Rapor tetap terhubung otomatis ke NIS siswa ini.'),
+      el('label', { style: 'font-size:12px;font-weight:600;color:var(--mut)' }, 'Pilih Kelas Baru / Status Kelulusan'),
+      inpKe,
+      el('div', { style: 'display:flex;gap:8px;margin-top:16px;justify-content:flex-end' },
+        el('button', { class: 'btn o', onclick: closeM }, 'Batal'),
+        el('button', {
+          class: 'btn',
+          onclick: () => {
+            if (!inpKe.value) { toast('Pilih kelas tujuan terlebih dahulu.'); return; }
+            const upd = inpKe.value === '__LULUS__' ? { ...singleSiswa, status: 'Lulus' } : { ...singleSiswa, kelas: inpKe.value, status: 'Aktif' };
+            put('siswa', singleSiswa.id, upd);
+            closeM();
+            toast(inpKe.value === '__LULUS__' ? `${singleSiswa.nama} ditandai Lulus.` : `${singleSiswa.nama} berhasil naik ke kelas ${inpKe.value}!`);
+          }
+        }, '✅ Simpan Perubahan Kelas')
+      )
+    );
+  } else {
+    $('#box').replaceChildren(
+      el('h3', { style: 'margin:0 0 8px;color:var(--pri)' }, '🎓 Kenaikan Kelas Massal (Per Rombel)'),
+      el('p', { class: 'sub' }, 'Pindahkan seluruh siswa aktif dari kelas lama ke kelas baru sekaligus tanpa mengubah NIS maupun riwayat akademik.'),
+      el('div', { class: 'fg' },
+        el('div', {}, el('label', {}, 'Dari Kelas Asal'), inpDari),
+        el('div', {}, el('label', {}, 'Naik ke Kelas Tujuan'), inpKe)
+      ),
+      el('div', { style: 'display:flex;gap:8px;margin-top:16px;justify-content:flex-end' },
+        el('button', { class: 'btn o', onclick: closeM }, 'Batal'),
+        el('button', {
+          class: 'btn',
+          onclick: () => {
+            if (!inpDari.value || !inpKe.value) { toast('Pilih kelas asal dan kelas tujuan.'); return; }
+            if (inpDari.value === inpKe.value) { toast('Kelas asal dan tujuan tidak boleh sama.'); return; }
+            const targetList = A('siswa').filter(s => s.status === 'Aktif' && s.kelas === inpDari.value);
+            if (!targetList.length) { toast('Tidak ada siswa aktif di kelas ' + inpDari.value); return; }
+            targetList.forEach(s => {
+              const upd = inpKe.value === '__LULUS__' ? { ...s, status: 'Lulus' } : { ...s, kelas: inpKe.value };
+              put('siswa', s.id, upd, true);
+            });
+            logAct('Kenaikan Kelas Massal', 'siswa', {}, `${targetList.length} siswa dari ${inpDari.value} → ${inpKe.value === '__LULUS__' ? 'Lulus' : inpKe.value}`);
+            saveStorage('siswa');
+            saveStorage('log');
+            closeM();
+            render();
+            toast(`✅ ${targetList.length} siswa berhasil diproses kenaikan kelasnya!`);
+          }
+        }, '🚀 Proses Kenaikan Kelas')
+      )
+    );
+  }
+  $('#modal').style.display = 'flex';
+}
+
 function tableFor(k) {
   const m = M[k];
   const cols = (m.c || m.f.slice(0, 6).map(f => f[0])).map(c => m.f.find(f => f[0] === c));
@@ -523,6 +593,7 @@ function tableFor(k) {
       el('tbody', {}, rows.map(r => el('tr', {},
         cols.map(f => el('td', { class: f[2] === 'n' ? 'n' : '' }, disp(f, r[f[0]]))),
         canW ? el('td', {},
+          k === 'siswa' ? [el('button', { class: 'btn s', onclick: () => openNaikKelasModal(r), title: 'Ubah kelas siswa saja tanpa ubah NIS' }, '🎓 Naik Kelas'), ' '] : null,
           el('button', { class: 'btn o s', onclick: () => form(m.f, r, d => put(k, r.id, d), 'Ubah ' + m.l) }, 'Ubah'), ' ',
           (() => {
             const b = el('button', { class: 'btn d s' }, 'Hapus');
@@ -589,6 +660,129 @@ function impor(k) {
     toast(`${ok} baris berhasil diimpor, ${bad} dilewati`);
   };
   i.click();
+}
+
+// ============================================================
+// MODUL EVALUASI: PENCAPAIAN TARGET PEMBELAJARAN & KEHADIRAN SISWA
+// ============================================================
+function evalCapaiView() {
+  const kkmDef = num(S.kkm) || 75;
+  const tgtTuntasDef = num(S.targetTuntas) || 85;
+  const tgtHadirDef = num(S.targetHadir) || 95;
+  const aktifSiswa = A('siswa').filter(s => s.status === 'Aktif');
+  const nilaiSmt = A('nilai').filter(n => !S.smt || n.smt === S.smt);
+  const presAll = A('presensi');
+
+  const mapelNames = [...new Set([...A('mapel').map(m => m.nama), ...nilaiSmt.map(n => n.mapel)])].filter(Boolean);
+  const mapelStats = mapelNames.map(nama => {
+    const meta = A('mapel').find(m => m.nama === nama) || {};
+    const kkm = num(meta.kkm) || kkmDef;
+    const target = num(meta.targetTuntas) || tgtTuntasDef;
+    const rows = nilaiSmt.filter(n => n.mapel === nama);
+    const jml = rows.length;
+    const avg = jml ? rows.reduce((a, b) => a + num(b.nilai), 0) / jml : 0;
+    const tuntas = rows.filter(n => num(n.nilai) >= kkm).length;
+    const capaianPct = jml ? (tuntas / jml) * 100 : 0;
+    return { nama, guru: meta.guru || '-', kkm, target, jml, avg, tuntas, capaianPct, ok: jml > 0 && capaianPct >= target };
+  });
+
+  const kelasNames = [...new Set([...A('kelas').map(k => k.nama), ...aktifSiswa.map(s => s.kelas)])].filter(Boolean);
+  const kelasStats = kelasNames.map(kls => {
+    const meta = A('kelas').find(k => k.nama === kls) || {};
+    const sisKls = aktifSiswa.filter(s => s.kelas === kls);
+    const nisSet = new Set(sisKls.map(s => s.nis));
+    const pr = presAll.filter(p => nisSet.has(p.siswa));
+    const h = pr.filter(p => p.st === 'Hadir').length;
+    const s = pr.filter(p => p.st === 'Sakit').length;
+    const i = pr.filter(p => p.st === 'Izin').length;
+    const a = pr.filter(p => p.st === 'Alpa').length;
+    const tot = pr.length;
+    const hadirPct = tot ? (h / tot) * 100 : 0;
+    return { kls, wali: meta.wali || '-', jmlSiswa: sisKls.length, h, s, i, a, tot, hadirPct, ok: tot > 0 && hadirPct >= tgtHadirDef };
+  });
+
+  const siswaPerluPerhatian = aktifSiswa.map(s => {
+    const pr = presAll.filter(p => p.siswa === s.nis);
+    const h = pr.filter(p => p.st === 'Hadir').length;
+    const a = pr.filter(p => p.st === 'Alpa').length;
+    const pct = pr.length ? (h / pr.length) * 100 : 100;
+    return { s, tot: pr.length, h, a, pct };
+  }).filter(x => x.tot > 0 && (x.pct < tgtHadirDef || x.a > 0)).sort((x, y) => x.pct - y.pct);
+
+  const totTuntasAll = nilaiSmt.length ? (nilaiSmt.filter(n => num(n.nilai) >= kkmDef).length / nilaiSmt.length) * 100 : 0;
+  const totHadirAll = presAll.length ? (presAll.filter(p => p.st === 'Hadir').length / presAll.length) * 100 : 0;
+
+  const bar = (pct, target) => {
+    const cls = pct >= target ? '' : (pct >= target - 10 ? 'warn' : 'dan');
+    return el('div', {},
+      el('div', { class: 'prog-bg' }, el('div', { class: 'prog-fill ' + cls, style: `width:${Math.min(100, Math.max(0, pct)).toFixed(0)}%` })),
+      el('b', {}, pct.toFixed(1) + '%')
+    );
+  };
+
+  return [
+    el('p', { class: 'sub' }, `Evaluasi otomatis ketercapaian target ketuntasan belajar (Target Standar: ${tgtTuntasDef}%) dan disiplin kehadiran siswa (Target Standar: ${tgtHadirDef}%) pada Semester ${S.smt || 'Aktif'}.`),
+    el('div', { class: 'cards' },
+      el('div', { class: 'card' }, el('b', {}, totTuntasAll.toFixed(1) + '%'), el('span', {}, `Ketuntasan Belajar (Target ${tgtTuntasDef}%)`)),
+      el('div', { class: 'card' }, el('b', {}, `${mapelStats.filter(m => m.ok).length} / ${mapelStats.length}`), el('span', {}, 'Mapel Mencapai Target')),
+      el('div', { class: 'card' }, el('b', {}, totHadirAll.toFixed(1) + '%'), el('span', {}, `Kehadiran Siswa (Target ${tgtHadirDef}%)`)),
+      el('div', { class: 'card' }, el('b', {}, `${kelasStats.filter(k => k.ok).length} / ${kelasStats.length}`), el('span', {}, 'Kelas Mencapai Target Hadir'))
+    ),
+
+    el('div', { style: 'display:flex;justify-content:space-between;align-items:center;margin:10px 0 8px;flex-wrap:wrap;gap:8px' },
+      el('h3', { style: 'margin:0' }, '📚 1. Evaluasi Pencapaian Target Pembelajaran per Mata Pelajaran'),
+      el('div', { style: 'display:flex;gap:8px' },
+        el('button', { class: 'btn o s', onclick: () => window.print() }, '🖨️ Cetak Laporan Evaluasi'),
+        el('button', { class: 'btn o s', onclick: () => { view = 'set'; render(); } }, '⚙️ Ubah Target Standar')
+      )
+    ),
+    el('div', { class: 'tw' }, mapelStats.length ? el('table', {},
+      el('thead', {}, el('tr', {}, ['Mata Pelajaran', 'Guru Pengampu', 'KKM', 'Rata-rata', 'Jml Nilai', 'Target', 'Realisasi Ketuntasan', 'Status Evaluasi'].map(h => el('th', {}, h)))),
+      el('tbody', {}, mapelStats.map(m => el('tr', {},
+        el('td', {}, el('b', {}, m.nama)),
+        el('td', {}, m.guru),
+        el('td', { class: 'n' }, m.kkm),
+        el('td', { class: 'n' }, m.jml ? m.avg.toFixed(1) : '-'),
+        el('td', { class: 'n' }, `${m.tuntas}/${m.jml}`),
+        el('td', { class: 'n' }, m.target + '%'),
+        el('td', {}, m.jml ? bar(m.capaianPct, m.target) : '-'),
+        el('td', {}, !m.jml ? el('span', { class: 'badge' }, 'Belum Ada Nilai') : (m.ok ? el('span', { class: 'badge ok' }, '✅ Tercapai') : el('span', { class: 'badge warn' }, '⚠️ Di Bawah Target')))
+      )))
+    ) : el('div', { class: 'empty' }, 'Belum ada data mata pelajaran atau nilai siswa.')),
+
+    el('h3', { style: 'margin:18px 0 8px' }, '✅ 2. Evaluasi Tingkat Kehadiran Siswa per Kelas / Rombel'),
+    el('div', { class: 'tw' }, kelasStats.length ? el('table', {},
+      el('thead', {}, el('tr', {}, ['Kelas', 'Wali Kelas', 'Siswa', 'Hadir', 'Sakit', 'Izin', 'Alpa', 'Target', 'Tingkat Kehadiran', 'Status'].map(h => el('th', {}, h)))),
+      el('tbody', {}, kelasStats.map(k => el('tr', {},
+        el('td', {}, el('b', {}, k.kls)),
+        el('td', {}, k.wali),
+        el('td', { class: 'n' }, k.jmlSiswa),
+        el('td', { class: 'n' }, k.h),
+        el('td', { class: 'n' }, k.s),
+        el('td', { class: 'n' }, k.i),
+        el('td', { class: 'n' }, k.a),
+        el('td', { class: 'n' }, tgtHadirDef + '%'),
+        el('td', {}, k.tot ? bar(k.hadirPct, tgtHadirDef) : '-'),
+        el('td', {}, !k.tot ? el('span', { class: 'badge' }, 'Belum Ada Absen') : (k.ok ? el('span', { class: 'badge ok' }, '✅ Memenuhi Target') : el('span', { class: 'badge dan' }, '🚨 Perlu Pembinaan')))
+      )))
+    ) : el('div', { class: 'empty' }, 'Belum ada data kelas atau presensi siswa.')),
+
+    el('h3', { style: 'margin:18px 0 8px' }, '⚠️ 3. Daftar Siswa di Bawah Target Kehadiran / Tercatat Alpa'),
+    el('div', { class: 'tw' }, siswaPerluPerhatian.length ? el('table', {},
+      el('thead', {}, el('tr', {}, ['NIS', 'Nama Siswa', 'Kelas', 'Kehadiran', 'Jumlah Alpa', 'Tindak Lanjut Wali'].map(h => el('th', {}, h)))),
+      el('tbody', {}, siswaPerluPerhatian.map(x => el('tr', {},
+        el('td', {}, x.s.nis),
+        el('td', {}, x.s.nama),
+        el('td', {}, x.s.kelas || '-'),
+        el('td', {}, bar(x.pct, tgtHadirDef)),
+        el('td', {}, el('span', { class: 'badge dan' }, x.a + 'x Alpa')),
+        el('td', {}, x.s.hp ? el('button', {
+          class: 'btn wa s',
+          onclick: () => sendToWA(x.s.hp, `*KONFIRMASI KEHADIRAN SISWA - ${S.nama}*\nYth. Wali Murid dari *${x.s.nama}* (Kelas ${x.s.kelas}),\nBerdasarkan rekap evaluasi kehadiran sekolah, tingkat kehadiran ananda saat ini *${x.pct.toFixed(1)}%* (Alpa: ${x.a} kali). Mohon konfirmasi dan kerja samanya untuk pembinaan disiplin belajar.`)
+        }, '📲 Hubungi Wali WA') : 'No HP belum diisi')
+      )))
+    ) : el('div', { class: 'empty' }, '🎉 Seluruh siswa memenuhi target kehadiran dan tidak ada catatan Alpa.'))
+  ];
 }
 
 function biometrikView() {
@@ -812,7 +1006,6 @@ function login() {
     onkeydown: e => { if (e.key === 'Enter') doLogin(inp.value); }
   });
 
-  // Deteksi Jabatan Otomatis berdasarkan Kode Akses
   const doLogin = (rawCode) => {
     const code = String(rawCode || '').trim().toUpperCase();
     if (!code) { toast('Silakan masukkan kode akses terlebih dahulu'); return; }
@@ -885,8 +1078,9 @@ function dash() {
   return [
     el('div', { class: 'note', style: 'display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px' },
       el('span', {}, `👋 Halo, ${SESSION.nama}! Jabatan Terdeteksi: ${JABATAN()} (${RL[role]}).`),
-      el('div', { style: 'display:flex;gap:6px' },
+      el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap' },
         el('button', { class: 'btn s', onclick: () => { view = 'biometrik'; ANIM = 1; render(); } }, '🧬 Absen Biometrik'),
+        el('button', { class: 'btn o s', onclick: () => { view = 'evalcapai'; ANIM = 1; render(); } }, '📈 Evaluasi Target'),
         el('button', { class: 'btn wa s', onclick: () => { view = 'aduan'; ANIM = 1; render(); } }, `💬 Aduan WA (${aduanBaru})`)
       )
     ),
@@ -1172,7 +1366,6 @@ function settings() {
     g.append(el('div', {}, el('label', {}, f[1]), i));
   });
 
-  // Upload & Kompres Logo Instansi Otomatis
   const handleLogoUpload = (file) => {
     if (!file) return;
     const reader = new FileReader();
@@ -1222,7 +1415,7 @@ function settings() {
   };
 
   return [
-    el('p', { class: 'sub' }, 'Ubah logo instansi, nama sekolah/madrasah, alamat, nomor telepon, dan nomor WhatsApp kapan saja dari sini tanpa perlu mengedit kode.'),
+    el('p', { class: 'sub' }, 'Ubah logo instansi, nama sekolah/madrasah, alamat, nomor telepon, dan standar target evaluasi kapan saja dari sini tanpa mengedit kode.'),
     el('div', { class: 'paper' },
       el('h3', { style: 'margin:0 0 12px;color:var(--pri)' }, '🏛️ Logo & Identitas Resmi Instansi'),
       el('div', { style: 'display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px;background:var(--hl);border-radius:12px;margin-bottom:16px' },
@@ -1314,7 +1507,7 @@ function render() {
 
   const mobQuick = (role === 'siswa' || role === 'wali')
     ? [['portal', '🏠', 'Portal'], ...(role === 'siswa' ? [['biometrik', '🧬', 'Biometrik']] : []), ['aduan', '💬', 'Aduan WA'], ['cetak', '🖨️', 'Rapor']]
-    : [['dash', '📊', 'Beranda'], ['biometrik', '🧬', 'Biometrik'], ['absen', '✅', 'Absensi'], ['aduan', '💬', 'Aduan WA']];
+    : [['dash', '📊', 'Beranda'], ['evalcapai', '📈', 'Evaluasi'], ['absen', '✅', 'Absensi'], ['aduan', '💬', 'Aduan WA']];
 
   $('#mobBar').replaceChildren(
     ...mobQuick.filter(([k]) => allowed(k)).map(([k, ico, lbl]) => el('button', {
@@ -1328,19 +1521,21 @@ function render() {
   const T = {
     dash: 'Dashboard Ringkasan', biometrik: 'Presensi Biometrik & Selfie GPS', aduan: 'Pusat Laporan & Aduan WhatsApp',
     absen: 'Absensi Harian Kelas', rapor: 'Rekapitulasi Rapor', cetak: 'Cetak Rapor Siswa',
+    evalcapai: 'Evaluasi Pencapaian Target Belajar & Kehadiran',
     set: 'Identitas, Logo & Pengaturan Instansi', log: 'Riwayat Aktivitas Sistem', portal: 'Portal Akademik Pribadi', akun: 'Manajemen Akun & Jabatan'
   };
   const title = T[view] || m.l;
   const top = el('div', { class: 'top' }, el('h2', {}, title));
   let body = [];
 
-  const V = { dash, biometrik: biometrikView, aduan: aduanView, absen, rapor, cetak, set: settings, log: logv, portal, akun };
+  const V = { dash, biometrik: biometrikView, aduan: aduanView, absen, rapor, cetak, evalcapai: evalCapaiView, set: settings, log: logv, portal, akun };
   if (V[view]) {
     body = V[view]();
   } else {
     const [w, draw] = tableFor(view);
     const s = el('input', { type: 'search', placeholder: 'Cari data...', style: 'max-width:220px', value: q, oninput: e => { q = e.target.value; draw(); } });
     top.append(s);
+    if (canW && view === 'siswa') top.append(el('button', { class: 'btn o', onclick: () => openNaikKelasModal(null) }, '🎓 Naik Kelas Massal'));
     if (canW) top.append(el('button', { class: 'btn', onclick: () => form(m.f, {}, d => put(view, uid(), d), 'Tambah ' + m.l) }, '+ Tambah Data'));
     top.append(el('button', { class: 'btn o', onclick: () => csv(view) }, 'Unduh CSV'));
     if (canW) top.append(el('button', { class: 'btn o', onclick: () => impor(view) }, 'Impor CSV'));
