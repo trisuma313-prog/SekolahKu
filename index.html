@@ -138,8 +138,8 @@ tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--hl)}td.n{text-a
 // ============================================================
 // KONFIGURASI SUPABASE (Isi dalam tanda kutip tunggal '...')
 // ============================================================
-const SUPABASE_URL = 'TEMPEL_PROJECT_URL_SUPABASE_DISINI';
-const SUPABASE_KEY = 'TEMPEL_ANON_PUBLIC_KEY_SUPABASE_DISINI';
+const SUPABASE_URL = 'https://xhxvofqayrmcgbxfwxfz.supabase.co/rest/v1/';
+const SUPABASE_KEY = 'sb_publishable_SEBD79bkn5c6J1RD0jOxwQ_7xwsXZ7e';
 const isCloudConfigured = !SUPABASE_URL.includes('TEMPEL_') && !SUPABASE_KEY.includes('TEMPEL_');
 const sb = (window.supabase && isCloudConfigured) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
