@@ -2274,4 +2274,38 @@ initCloudRealtime();
 render();
 </script>
 </body>
+<script>
+// === PENAHAN POSISI SCROLL SIDEBAR KIRI (ANTI-LONCAT KE ATAS) ===
+(function () {
+  let savedSidebarScroll = 0;
+
+  function getScrollBox() {
+    return document.querySelector('#nav .nav-scroll') || document.getElementById('nav');
+  }
+
+  // Simpan posisi scroll sidebar setiap kali digulir atau sebelum menu diklik
+  document.addEventListener('scroll', function (e) {
+    const box = getScrollBox();
+    if (box && e.target === box) savedSidebarScroll = box.scrollTop;
+  }, true);
+
+  document.addEventListener('pointerdown', function (e) {
+    if (e.target && e.target.closest('#nav')) {
+      const box = getScrollBox();
+      if (box) savedSidebarScroll = box.scrollTop;
+    }
+  }, true);
+
+  // Kembalikan posisi scroll sidebar otomatis setiap kali #nav di-render ulang
+  const navEl = document.getElementById('nav');
+  if (navEl) {
+    new MutationObserver(function () {
+      const box = getScrollBox();
+      if (box && savedSidebarScroll > 0) {
+        box.scrollTop = savedSidebarScroll;
+      }
+    }).observe(navEl, { childList: true, subtree: true });
+  }
+})();
+</script>
 </html>
