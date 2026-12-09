@@ -1,290 +1,277 @@
 <!DOCTYPE html>
-<html lang="id" data-theme="light">
+<html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#1b6b58">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.json">
+<title>AyoNgaji — Dadio Gurune Jagat</title>
+<link rel="manifest" href="/manifest.json">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-<title>AyoNgaji — Dadio Gurune Jagat</title>
 <style>
-:root{--bg:#f0f5f3;--bg-grad:linear-gradient(135deg,#eef5f2 0%,#e2ede8 100%);--card:rgba(255,255,255,.94);--card-solid:#fff;--tx:#162620;--mut:#556b62;--pri:#1b6b58;--pri-hover:#145243;--prit:#fff;--wa:#1fa855;--wa-hover:#178a44;--bd:#d4e2dc;--dan:#c83e3e;--warn:#d97706;--hl:#e4f1ec;--shadow:0 8px 24px rgba(22,38,32,.06);--radius:13px;color-scheme:light}
-[data-theme="dark"]{--bg:#0f1714;--bg-grad:linear-gradient(135deg,#0d1512 0%,#14211c 100%);--card:rgba(24,35,31,.94);--card-solid:#18231f;--tx:#e8f0ec;--mut:#8fa89e;--pri:#4cc3a4;--pri-hover:#62d4b6;--prit:#0c1c17;--wa:#25d366;--wa-hover:#1fb858;--bd:#283832;--dan:#ef7676;--warn:#f59e0b;--hl:#1e2e28;--shadow:0 8px 24px rgba(0,0,0,.3);color-scheme:dark}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg-grad) fixed;color:var(--tx);font:14px/1.5 'Segoe UI',system-ui,-apple-system,sans-serif;transition:background .4s ease,color .3s ease;padding-bottom:env(safe-area-inset-bottom,0px)}
-@keyframes calmRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
-@keyframes modalPop{from{opacity:0;transform:scale(.95) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
-@keyframes breatheFloat{0%{transform:translate(0,0) scale(1)}50%{transform:translate(35px,25px) scale(1.08)}100%{transform:translate(-15px,40px) scale(.96)}}
-@keyframes gentleBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-@keyframes pulseRing{0%{box-shadow:0 0 0 0 rgba(27,107,88,.35)}70%{box-shadow:0 0 0 22px rgba(27,107,88,0)}100%{box-shadow:0 0 0 0 rgba(27,107,88,0)}}
-#app{display:flex;min-height:100vh}
-nav{width:268px;flex:none;background:var(--card);backdrop-filter:blur(14px);border-right:1px solid var(--bd);padding:16px 12px;overflow-y:auto;max-height:100vh;position:sticky;top:0;display:flex;flex-direction:column;z-index:15}
-.brand-box{padding:4px 8px 12px;border-bottom:1px solid var(--bd);margin-bottom:8px}
-.brand-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
-.brand-logo{width:44px;height:44px;border-radius:10px;object-fit:contain;background:#fff;border:1px solid var(--bd);padding:2px;flex:none}
-nav h1{font-size:15.5px;margin:0;color:var(--pri);line-height:1.2;font-weight:800}
-.brand-sub{font-size:11px;color:var(--mut);font-weight:600;display:block}
-.unit-switcher{margin-top:8px;background:var(--hl);padding:8px;border-radius:10px;border:1px solid var(--bd)}
-.unit-switcher label{display:block;font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--mut);margin-bottom:4px;letter-spacing:.04em}
-.unit-switcher select{padding:6px 9px;font-size:12.5px;font-weight:600;border-radius:7px}
-.role-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;background:var(--hl);color:var(--pri);font-size:11.5px;font-weight:600}
-.cloud-status{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mut);margin-top:6px}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--wa)}.dot.off{background:var(--warn)}
-.nav-scroll{flex:1;overflow-y:auto;padding-right:2px}
-nav h2{font-size:11px;text-transform:uppercase;color:var(--mut);margin:14px 10px 6px;letter-spacing:.06em;font-weight:700}
-nav button.nav-btn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;color:var(--tx);padding:9px 12px;border-radius:9px;cursor:pointer;font:inherit;margin-bottom:2px;transition:all .25s ease}
-nav button.nav-btn:hover{background:var(--hl);transform:translateX(4px)}
-nav button.nav-btn.on{background:var(--pri);color:var(--prit);font-weight:600;box-shadow:0 4px 12px rgba(27,107,88,.22)}
-.nav-foot{margin-top:12px;padding-top:10px;border-top:1px solid var(--bd);display:flex;gap:6px}
-.app-credit{text-align:center;font-size:11.5px;color:var(--mut);padding:14px 10px 6px;margin-top:18px;border-top:1px dashed var(--bd)}
-.app-credit b{color:var(--pri)}
-main{flex:1;min-width:0;padding:22px 26px;display:flex;flex-direction:column}
+:root{
+  --bg:#f4f7f5;--sf:#ffffff;--tx:#18241e;--mut:#607168;
+  --pri:#1b6b58;--pri2:#27856f;--hl:#e4f1ec;--bd:#d8e3dd;
+  --ok:#16794c;--warn:#b57600;--dan:#c23b22;--sh:0 6px 24px rgba(15,40,30,.06)
+}
+[data-theme="dark"]{
+  --bg:#0f1714;--sf:#16221d;--tx:#e8f0ec;--mut:#95aba0;
+  --pri:#2ea387;--pri2:#3ab89a;--hl:#1e332b;--bd:#263a32;
+  --ok:#27ae60;--warn:#e6a23c;--dan:#e74c3c;--sh:0 8px 28px rgba(0,0,0,.35)
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx);font-size:14px;line-height:1.5;transition:background .2s,color .2s}
+.app{display:flex;min-height:100vh}
+.app.lg{display:block}
+.app.lg aside{display:none}
+aside{width:272px;background:var(--sf);border-right:1px solid var(--bd);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;flex:none;z-index:20}
+.brand-box{padding:14px 16px 12px;border-bottom:1px solid var(--bd);flex:none}
+.brand-head{display:flex;align-items:center;gap:10px}
+.brand-logo{width:42px;height:42px;border-radius:10px;object-fit:contain;background:#fff;border:1px solid var(--bd);padding:2px;flex:none}
+.brand-box h1{font-size:18px;margin:0;color:var(--pri);line-height:1.15;font-weight:900;letter-spacing:-.01em}
+.brand-sub{font-size:11.5px;color:var(--warn);font-weight:700;font-style:italic;display:block;margin-top:2px}
+.role-pill{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:3px 9px;border-radius:999px;background:var(--hl);color:var(--pri);font-size:11.5px;font-weight:600}
+.unit-switcher{margin-top:9px;padding:8px;background:var(--hl);border:1px solid var(--bd);border-radius:10px}
+.unit-switcher label{font-size:10.5px;font-weight:700;color:var(--pri);display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.04em}
+.unit-switcher select{padding:5px 8px;font-size:12.5px;font-weight:600;border-radius:7px;background:var(--sf);color:var(--tx)}
+.cloud-status{display:flex;align-items:center;gap:6px;margin-top:7px;font-size:11px;color:var(--mut)}
+.dot{width:8px;height:8px;border-radius:50%;background:#16a34a;display:inline-block}
+.dot.off{background:#d97706}
+.nav-scroll{flex:1;overflow-y:auto;padding:8px 12px 16px;overscroll-behavior:contain}
+aside h2{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin:14px 8px 4px}
+.nav-btn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;padding:8px 10px;border-radius:9px;color:var(--tx);cursor:pointer;font-size:13.5px;margin-bottom:2px;transition:background .15s,color .15s}
+.nav-btn:hover{background:var(--hl)}
+.nav-btn.on{background:var(--pri);color:#fff;font-weight:600}
+.nav-foot{padding:10px 12px;border-top:1px solid var(--bd);display:flex;gap:8px;flex:none}
+main{flex:1;padding:22px 26px;max-width:1240px;width:100%;display:flex;flex-direction:column;min-height:100vh}
 .main-body{flex:1}
-main.anim .main-body>*{animation:calmRise .45s cubic-bezier(.22,1,.36,1) both}
+.app.lg main{max-width:none;padding:0}
 .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
-.top h2{margin:0;font-size:21px;flex:1;min-width:180px;font-weight:700}
-.sub{color:var(--mut);margin:0 0 16px;font-size:13.5px}
-.btn{background:var(--pri);color:var(--prit);border:0;border-radius:9px;padding:9px 15px;cursor:pointer;font:inherit;font-weight:600;transition:all .22s ease;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.btn:hover{background:var(--pri-hover);transform:translateY(-1.5px);box-shadow:0 6px 16px rgba(27,107,88,.2)}
-.btn.wa{background:var(--wa);color:#fff}.btn.wa:hover{background:var(--wa-hover)}
-.btn.o{background:var(--card-solid);color:var(--tx);border:1px solid var(--bd);font-weight:500}.btn.o:hover{background:var(--hl)}
-.btn.d{background:none;color:var(--dan);border:1px solid var(--dan)}.btn.d:hover{background:var(--dan);color:#fff}
+.top h2{margin:0;margin-right:auto;font-size:20px;color:var(--pri)}
+.sub{color:var(--mut);margin:-8px 0 16px;font-size:13px}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:9px;padding:8px 14px;cursor:pointer;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;transition:transform .12s,background .15s}
+.btn:hover{background:var(--pri2);transform:translateY(-1px)}
+.btn.o{background:var(--sf);color:var(--pri);border:1px solid var(--bd)}
+.btn.o:hover{background:var(--hl)}
+.btn.d{background:var(--dan);color:#fff}
+.btn.wa{background:#128c7e;color:#fff}
+.btn.wa:hover{background:#0e7064}
 .btn.s{padding:5px 10px;font-size:12px;border-radius:7px}
-input,select,textarea{font:inherit;color:var(--tx);background:var(--card-solid);border:1px solid var(--bd);border-radius:9px;padding:9px 12px;width:100%;transition:border-color .2s,box-shadow .2s}
+input,select,textarea{padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--sf);color:var(--tx);font:inherit;width:100%}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px var(--hl)}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px;margin-bottom:20px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--radius);padding:15px;box-shadow:var(--shadow);transition:transform .28s ease,box-shadow .28s ease}
-.card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(22,38,32,.1)}
-.card b{display:block;font-size:22px;color:var(--pri);margin-bottom:3px}.card span{color:var(--mut);font-size:12.5px}
-.tw{overflow-x:auto;background:var(--card);border:1px solid var(--bd);border-radius:var(--radius);box-shadow:var(--shadow)}
-table{border-collapse:collapse;width:100%}
-th,td{padding:10px 12px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}
-th{background:var(--hl);font-size:12px;font-weight:700;color:var(--pri);text-transform:uppercase;letter-spacing:.03em}
-tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--hl)}td.n{text-align:right;font-variant-numeric:tabular-nums}
-.empty{padding:34px 20px;text-align:center;color:var(--mut)}
-.paper{background:var(--card);border:1px solid var(--bd);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:18px}
-.badge{display:inline-block;padding:2px 10px;border-radius:12px;background:var(--hl);color:var(--pri);font-size:12px;font-weight:600}
-.badge.warn{background:rgba(217,119,6,.15);color:var(--warn)}.badge.ok{background:rgba(31,168,85,.15);color:var(--wa)}.badge.dan{background:rgba(200,62,62,.15);color:var(--dan)}
-.prog-bg{width:110px;height:8px;background:var(--bd);border-radius:99px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:8px}
-.prog-fill{height:100%;background:var(--pri);border-radius:99px;transition:width .4s ease}
-.prog-fill.warn{background:var(--warn)}.prog-fill.dan{background:var(--dan)}
-.note{background:var(--hl);border-left:4px solid var(--pri);border-radius:9px;padding:11px 14px;margin-bottom:14px;color:var(--tx);font-size:13px}
-.chk-group{display:inline-flex;gap:5px;flex-wrap:wrap}
-.chk-pill{padding:6px 11px;border-radius:8px;border:1.5px solid var(--bd);background:var(--card-solid);cursor:pointer;font-weight:600;font-size:12.5px;display:inline-flex;align-items:center;gap:5px;transition:all .15s}
-.chk-pill.on-Hadir{background:#1fa855;color:#fff;border-color:#1fa855}
-.chk-pill.on-Sakit{background:#d97706;color:#fff;border-color:#d97706}
-.chk-pill.on-Izin{background:#2563eb;color:#fff;border-color:#2563eb}
-.chk-pill.on-Alpa{background:#c83e3e;color:#fff;border-color:#c83e3e}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:18px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:15px 17px;box-shadow:var(--sh)}
+.card b{display:block;font-size:21px;color:var(--pri);margin-bottom:2px}
+.card span{font-size:12.5px;color:var(--mut)}
+.tw{background:var(--sf);border:1px solid var(--bd);border-radius:14px;overflow:auto;box-shadow:var(--sh)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 13px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}
+th{background:var(--hl);font-size:12px;color:var(--pri);font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+tr:last-child td{border-bottom:0}
+tr:hover td{background:rgba(27,107,88,.04)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.empty{padding:36px 20px;text-align:center;color:var(--mut)}
+#modal{position:fixed;inset:0;background:rgba(10,20,16,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:60;backdrop-filter:blur(2px)}
+#box{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:22px;max-width:640px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fg .w{grid-column:1/-1}
+.fg label{display:block;font-size:12px;color:var(--mut);margin-bottom:4px;font-weight:600}
+#toast{position:fixed;bottom:22px;right:22px;background:#132a21;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:80;font-size:13px;box-shadow:0 10px 25px rgba(0,0,0,.25)}
+.paper{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:22px;margin-bottom:16px;box-shadow:var(--sh)}
+.kop{border-bottom:3px double var(--tx);padding-bottom:12px;margin-bottom:14px;display:flex;align-items:center;gap:14px;justify-content:center;text-align:center}
+.kop-logo{width:64px;height:64px;object-fit:contain;border-radius:8px}
+.kop h2{margin:2px 0;font-size:18px}
+.kop p{margin:0;font-size:12.5px}
+.sig{display:grid;grid-template-columns:1fr 1fr;margin-top:26px;text-align:center}
+.note{background:var(--hl);border-left:4px solid var(--pri);border-radius:10px;padding:11px 14px;margin-bottom:14px;font-size:13px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--hl);color:var(--pri)}
+.badge.ok{background:#dcfce7;color:#15803d}
+.badge.warn{background:#fef3c7;color:#b45309}
+.badge.dan{background:#fee2e2;color:#b91c1c}
+.prog-bg{width:100%;height:8px;background:var(--bd);border-radius:999px;overflow:hidden;min-width:75px;margin-bottom:3px}
+.prog-fill{height:100%;background:var(--ok);border-radius:999px}
+.prog-fill.warn{background:var(--warn)}
+.prog-fill.dan{background:var(--dan)}
+.chk-group{display:flex;gap:6px;flex-wrap:wrap}
+.chk-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1.5px solid var(--bd);border-radius:8px;background:var(--sf);color:var(--tx);cursor:pointer;font-size:12.5px;font-weight:600}
+.chk-pill.on-Hadir{background:#dcfce7;border-color:#16a34a;color:#15803d}
+.chk-pill.on-Sakit{background:#fef3c7;border-color:#d97706;color:#b45309}
+.chk-pill.on-Izin{background:#e0f2fe;border-color:#0284c7;color:#0369a1}
+.chk-pill.on-Alpa{background:#fee2e2;border-color:#dc2626;color:#b91c1c}
 .id-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
 .id-card{background:#fff;color:#111;border:2px solid #1b6b58;border-radius:14px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.08);page-break-inside:avoid}
-.id-head{background:linear-gradient(135deg,#1b6b58,#134e40);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px}
-.id-head img,.id-head svg{width:38px;height:38px;border-radius:8px;background:#fff;padding:2px;object-fit:contain;flex:none}
-.id-head h4{margin:0;font-size:13px;line-height:1.2;text-transform:uppercase}.id-head small{font-size:10px;opacity:.9;display:block}
+.id-head{background:linear-gradient(135deg,#1b6b58,#27856f);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.id-head img{width:38px;height:38px;border-radius:8px;background:#fff;padding:2px;object-fit:contain}
+.id-head h4{margin:0;font-size:13.5px;line-height:1.2}
+.id-head small{font-size:10.5px;opacity:.9}
 .id-body{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.id-info b{display:block;font-size:15px;color:#162620;margin-bottom:2px}.id-info span{display:block;font-size:12px;color:#445}
-.id-codes{background:#f7faf9;border-top:1px dashed #cbd5e1;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.id-codes svg{max-width:195px;height:46px}
-.scan-box{border:2px dashed var(--pri);border-radius:16px;padding:20px;background:var(--hl);text-align:center;margin-bottom:18px}
-.scan-vid{width:100%;max-width:340px;border-radius:12px;border:2px solid var(--pri);margin:10px auto;display:block;background:#000}
-#modal{position:fixed;inset:0;background:rgba(10,20,16,.55);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px;z-index:30}
-#modal .box{background:var(--card-solid);border:1px solid var(--bd);border-radius:16px;padding:22px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.22);animation:modalPop .32s ease}
-.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fg label{font-size:12px;color:var(--mut);display:block;margin-bottom:4px;font-weight:600}.fg .w{grid-column:1/-1}
-#toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:30px;font-weight:500;box-shadow:0 10px 25px rgba(0,0,0,.2);display:none;z-index:40;max-width:90vw;text-align:center}
-/* Splash & Login Screen */
-.lg nav,.lg .mob-bar{display:none!important}.lg main{padding:0}
-.lgw{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding:20px}
-.blob{position:absolute;width:480px;height:480px;border-radius:50%;background:var(--pri);opacity:.16;filter:blur(80px);top:-120px;left:-100px;animation:breatheFloat 14s ease-in-out infinite alternate;pointer-events:none}
-.b2{background:#67c4ad;top:auto;left:auto;bottom:-140px;right:-100px;animation-duration:18s}
-.splash-card{position:relative;background:var(--card);backdrop-filter:blur(18px);border:1.5px solid var(--bd);border-radius:26px;padding:34px 28px 26px;width:100%;max-width:460px;text-align:center;box-shadow:0 26px 70px rgba(18,38,30,.15);animation:calmRise .7s ease both}
-.splash-logo-btn{background:#fff;border:3px solid #f59e0b;border-radius:50%;width:230px;height:230px;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:10px;transition:transform .3s ease,box-shadow .3s ease;animation:gentleBob 4s ease-in-out infinite,pulseRing 2.6s infinite}
-.splash-logo-btn:hover{transform:scale(1.06);box-shadow:0 18px 40px rgba(27,107,88,.25)}
-.lgc{position:relative;background:var(--card);backdrop-filter:blur(16px);border:1px solid var(--bd);border-radius:22px;padding:26px 24px 20px;width:100%;max-width:510px;text-align:center;box-shadow:0 24px 60px rgba(18,38,30,.12);animation:calmRise .55s ease both}
-.top-ppg-logo{width:96px;height:96px;margin:0 auto 6px;display:block;animation:gentleBob 4s ease-in-out infinite;cursor:pointer}
-.lgc h1{font-size:23px;margin:2px 0 0;color:var(--pri);font-weight:800;letter-spacing:-.01em}
-.motto-tag{font-size:13px;font-weight:700;color:var(--tx);margin:2px 0 6px;font-style:italic}
-.tab-auth{display:flex;gap:6px;background:var(--hl);padding:5px;border-radius:11px;margin:12px 0}
-.tab-auth button{flex:1;border:0;background:none;padding:8px 10px;border-radius:8px;font:inherit;font-weight:700;color:var(--mut);cursor:pointer;transition:all .2s}
-.tab-auth button.on{background:var(--pri);color:var(--prit);box-shadow:0 4px 10px rgba(27,107,88,.2)}
-.role-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:12px 0;text-align:left}
-.role-card{background:var(--card-solid);border:1.5px solid var(--bd);border-radius:11px;padding:10px 12px;cursor:pointer;transition:all .22s ease;display:flex;align-items:center;gap:9px}
-.role-card:hover,.role-card.active{border-color:var(--pri);background:var(--hl);transform:translateY(-2px)}
-.role-card .ico{font-size:22px}.role-card b{display:block;font-size:13.5px;color:var(--tx)}.role-card small{display:block;font-size:11px;color:var(--mut);line-height:1.3}
-.demo-box{margin-top:14px;padding-top:12px;border-top:1px dashed var(--bd);text-align:left}.demo-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.kop{display:flex;align-items:center;justify-content:center;gap:14px;text-align:center;border-bottom:3px double var(--tx);padding-bottom:10px;margin-bottom:14px}
-.kop-logo{width:68px;height:68px;object-fit:contain;flex:none}
-.kop h2{margin:0;font-size:18px}.kop p{margin:2px 0;color:var(--mut);font-size:12.5px}
-.sig{display:flex;justify-content:space-between;margin-top:40px;text-align:center;padding:0 24px}
-.mob-bar{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--card);backdrop-filter:blur(14px);border-top:1px solid var(--bd);z-index:20;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));justify-content:space-around}
-.mob-bar button{background:none;border:0;color:var(--mut);font:11px/1.2 inherit;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 8px;border-radius:8px;cursor:pointer}
-.mob-bar button.on{color:var(--pri);font-weight:700}.mob-bar button span.mi{font-size:18px}
-@media print{nav,.top,.noprint,#toast,.mob-bar,.app-credit{display:none!important}:root{--tx:#000;--mut:#333;--bd:#999;--card:#fff;--hl:#eee}body{background:#fff;color:#000;padding:0}main{padding:0}.paper{border:0;box-shadow:none;padding:0}}
-@media(max-width:820px){#app{flex-direction:column;padding-bottom:66px}nav{width:100%;max-height:none;position:static;border-right:0;border-bottom:1px solid var(--bd);padding:10px}.brand-box{display:flex;align-items:center;justify-content:space-between;padding-bottom:8px;flex-wrap:wrap;gap:6px}nav h1{margin:0;font-size:14.5px}.nav-scroll{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:4px;padding-bottom:4px}nav h2{display:none}nav button.nav-btn{width:auto;white-space:nowrap;padding:6px 11px}main{padding:16px}.fg{grid-template-columns:1fr}.role-grid{grid-template-columns:1fr}.mob-bar{display:flex}}
+.id-info b{display:block;font-size:15px;color:#111;margin-bottom:2px}
+.id-info span{display:block;font-size:12px;color:#444}
+.id-codes{border-top:1px dashed #cbd5e1;padding:8px 14px;background:#f8fafc;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.id-codes svg{max-width:190px;height:44px}
+.scan-box{background:var(--sf);border:2px dashed var(--pri);border-radius:16px;padding:20px;text-align:center;margin-bottom:16px}
+.scan-vid{width:100%;max-width:360px;border-radius:12px;background:#000;margin:10px auto;display:block}
+.lgw{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;position:relative;overflow:hidden;background:radial-gradient(circle at 15% 15%,rgba(27,107,88,.14),transparent 45%),radial-gradient(circle at 85% 85%,rgba(217,119,6,.12),transparent 45%),var(--bg)}
+.lgc{background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:26px 24px 20px;max-width:520px;width:100%;text-align:center;box-shadow:var(--sh);position:relative;z-index:1}
+.splash-card{background:var(--sf);border:1px solid var(--bd);border-radius:26px;padding:34px 28px 24px;max-width:440px;width:100%;text-align:center;box-shadow:0 20px 55px rgba(20,55,40,.14);position:relative;z-index:1}
+.splash-logo-btn{background:none;border:0;padding:8px;cursor:pointer;border-radius:50%;transition:transform .25s ease;display:inline-flex;align-items:center;justify-content:center}
+.splash-logo-btn:hover{transform:scale(1.06)}
+.top-ppg-logo{display:inline-flex;align-items:center;justify-content:center;margin-bottom:4px;cursor:pointer}
+.lgc h1{font-size:24px;margin:2px 0;color:var(--pri);font-weight:900}
+.motto-tag{font-size:13.5px;font-weight:700;font-style:italic;color:var(--warn);margin-bottom:4px}
+.tab-auth{display:flex;gap:6px;background:var(--hl);padding:4px;border-radius:11px;margin:12px 0}
+.tab-auth button{flex:1;border:0;background:transparent;padding:8px;border-radius:8px;font-weight:700;font-size:12.5px;color:var(--mut);cursor:pointer}
+.tab-auth button.on{background:var(--sf);color:var(--pri);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;text-align:left}
+.role-card{border:1.5px solid var(--bd);border-radius:11px;padding:9px 11px;cursor:pointer;background:var(--sf);transition:all .15s;display:flex;align-items:center;gap:9px}
+.role-card:hover{border-color:var(--pri);background:var(--hl)}
+.role-card.active{border-color:var(--pri);background:var(--hl);box-shadow:0 0 0 2px rgba(27,107,88,.18)}
+.role-card .ico{font-size:19px}
+.role-card b{display:block;font-size:12.5px;color:var(--tx)}
+.role-card small{font-size:11px;color:var(--mut);display:block;line-height:1.2}
+.demo-box{margin-top:14px;padding-top:12px;border-top:1px dashed var(--bd)}
+.demo-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:7px}
+.credit-footer{margin-top:24px;padding-top:12px;border-top:1px dashed var(--bd);text-align:center;font-size:12px;color:var(--mut)}
+.credit-footer b{color:var(--pri)}
+.mob-bar{display:none}
+@media(max-width:780px){
+  .app{flex-direction:column}
+  aside{width:100%;height:auto;position:static;border-right:0;border-bottom:1px solid var(--bd)}
+  .nav-scroll{display:flex;overflow-x:auto;padding:8px 10px;gap:4px}
+  aside h2{display:none}
+  .nav-btn{width:auto;white-space:nowrap;flex:none;padding:6px 11px;font-size:12.5px}
+  main{padding:14px 14px 78px}
+  .fg,.role-grid{grid-template-columns:1fr}
+  .mob-bar{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--sf);border-top:1px solid var(--bd);z-index:40;padding:4px 6px;justify-content:space-around}
+  .mob-bar button{background:none;border:0;color:var(--mut);font-size:11px;padding:6px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-weight:600}
+  .mob-bar button.on{color:var(--pri)}
+  .mob-bar button .mi{font-size:17px}
+  .app.lg .mob-bar{display:none}
+}
+@media print{
+  aside,.noprint,.mob-bar,.credit-footer{display:none!important}
+  body{background:#fff;color:#000}
+  main{padding:0}
+  .paper{border:0;padding:0;box-shadow:none}
+}
 </style>
 </head>
 <body>
-<div id="app">
-  <nav id="nav"></nav>
+<div class="app" id="app">
+  <aside id="nav"></aside>
   <main id="main"></main>
+  <nav class="mob-bar" id="mobBar"></nav>
 </div>
-<div class="mob-bar" id="mobBar"></div>
-<div id="modal"><div class="box" id="box"></div></div>
+<div id="modal"><div id="box"></div></div>
 <div id="toast"></div>
-
 <script>
 // ============================================================
-// KONFIGURASI SUPABASE (Isi dalam tanda kutip tunggal '...')
+// KONFIGURASI SUPABASE CLOUD REAL-TIME (AYONGAJI)
 // ============================================================
 const SUPABASE_URL = 'https://xhxvofqayrmcgbxfwxfz.supabase.co/rest/v1/';
 const SUPABASE_KEY = 'sb_publishable_SEBD79bkn5c6J1RD0jOxwQ_7xwsXZ7e';
-const isCloudConfigured = !SUPABASE_URL.includes('TEMPEL_') && !SUPABASE_KEY.includes('TEMPEL_');
-const sb = (window.supabase && isCloudConfigured) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+const sb = (window.supabase && SUPABASE_URL.startsWith('http'))
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+  : null;
 
-// ============================================================
-// SVG LOGO RESMI PPG "29 KARAKTER LUHUR" (SESUAI GAMBAR KE-2)
-// ============================================================
-function createPPGLogoSVG(size = 200) {
-  const uidSvg = 'ppg_' + Math.random().toString(36).slice(2, 7);
-  const wrap = document.createElement('div');
-  wrap.innerHTML = `
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 330" width="${size}" height="${size}" style="display:block;margin:0 auto">
+const $ = s => document.querySelector(s);
+const el = (t, a, ...c) => {
+  const e = document.createElement(t);
+  for (const [k, v] of Object.entries(a || {})) {
+    if (k.startsWith('on')) e[k] = v;
+    else if (k === 'disabled') e.disabled = !!v;
+    else if (v != null) e.setAttribute(k, v);
+  }
+  for (const x of c.flat()) if (x != null && x !== false) e.append(x.nodeType ? x : document.createTextNode(String(x)));
+  return e;
+};
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const today = () => new Date().toISOString().slice(0, 10);
+const nowTime = () => new Date().toTimeString().slice(0, 5);
+const num = v => Number(v) || 0;
+const rp = n => 'Rp ' + num(n).toLocaleString('id-ID');
+const pc = x => isFinite(x) ? (x * 100).toFixed(1) + '%' : '-';
+const toast = m => {
+  const t = $('#toast');
+  t.textContent = m;
+  t.style.display = 'block';
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => t.style.display = 'none', 3200);
+};
+const cleanWA = hp => {
+  let s = String(hp || '').replace(/\D/g, '');
+  if (s.startsWith('0')) s = '62' + s.slice(1);
+  return s;
+};
+const sendToWA = (hp, text) => {
+  const no = cleanWA(hp);
+  const url = no ? `https://wa.me/${no}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`;
+  window.open(url, '_blank');
+};
+function createPPGLogoSVG(size = 140) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 300 300');
+  svg.setAttribute('width', size);
+  svg.setAttribute('height', size);
+  svg.style.display = 'block';
+  svg.style.margin = '0 auto';
+  svg.innerHTML = `
     <defs>
-      <radialGradient id="${uidSvg}_sea" cx="40%" cy="35%" r="65%">
+      <radialGradient id="globeGrad" cx="38%" cy="32%" r="68%">
         <stop offset="0%" stop-color="#38bdf8"/>
         <stop offset="55%" stop-color="#0284c7"/>
-        <stop offset="100%" stop-color="#1e3a8a"/>
+        <stop offset="100%" stop-color="#0369a1"/>
       </radialGradient>
-      <linearGradient id="${uidSvg}_gold" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#fef08a"/>
-        <stop offset="45%" stop-color="#facc15"/>
+      <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fde047"/>
+        <stop offset="50%" stop-color="#eab308"/>
         <stop offset="100%" stop-color="#ca8a04"/>
       </linearGradient>
-      <path id="${uidSvg}_topArc" d="M 62,165 A 98,98 0 1,1 258,165" />
-      <path id="${uidSvg}_botArc" d="M 62,172 A 98,98 0 0,0 258,172" />
-      <path id="${uidSvg}_mottoArc" d="M 38,185 A 124,124 0 0,0 282,185" />
-      <path id="${uidSvg}_ribbonArc" d="M 66,282 Q 160,310 254,282" />
+      <path id="topArcPath" d="M 56,155 A 94,94 0 1,1 244,155"/>
+      <path id="botArcPath" d="M 60,175 A 95,95 0 0,0 240,175"/>
     </defs>
-
-    <!-- 3 Bintang Emas di Atas -->
-    <polygon points="92,34 99,51 117,52 103,63 108,80 92,70 76,80 81,63 67,52 85,51" fill="url(#${uidSvg}_gold)" stroke="#b45309" stroke-width="1.2"/>
-    <polygon points="160,12 168,31 188,32 172,45 178,64 160,53 142,64 148,45 132,32 152,31" fill="url(#${uidSvg}_gold)" stroke="#b45309" stroke-width="1.2"/>
-    <polygon points="228,34 235,51 253,52 239,63 244,80 228,70 212,80 217,63 203,52 221,51" fill="url(#${uidSvg}_gold)" stroke="#b45309" stroke-width="1.2"/>
-
-    <!-- Garis Lengkungan Emas Luar -->
-    <path d="M 36,195 A 128,128 0 0,1 66,85" fill="none" stroke="#eab308" stroke-width="2.5" stroke-linecap="round"/>
-    <path d="M 284,195 A 128,128 0 0,0 254,85" fill="none" stroke="#eab308" stroke-width="2.5" stroke-linecap="round"/>
-
-    <!-- Cincin Emas Utama -->
-    <circle cx="160" cy="168" r="112" fill="url(#${uidSvg}_gold)" stroke="#eab308" stroke-width="2"/>
-    <!-- Bola Dunia Biru -->
-    <circle cx="160" cy="168" r="85" fill="url(#${uidSvg}_sea)" stroke="#fff" stroke-width="2"/>
-
-    <!-- Siluet Peta Asia Tenggara, Nusantara & Australia -->
-    <g fill="#f8fafc" opacity="0.95">
-      <!-- Asia Daratan & Semenanjung -->
-      <path d="M 105,98 Q 130,86 165,92 Q 178,105 162,118 Q 145,122 138,136 Q 130,145 124,132 Q 112,126 105,112 Z"/>
-      <!-- Sumatera & Jawa -->
-      <path d="M 110,142 Q 122,150 132,163 Q 126,167 115,155 Z"/>
-      <path d="M 134,169 Q 152,171 166,173 Q 164,177 135,174 Z"/>
-      <!-- Kalimantan & Sulawesi -->
-      <path d="M 146,142 Q 160,139 166,151 Q 158,160 146,155 Z"/>
-      <path d="M 172,148 Q 182,146 180,160 Q 172,162 172,148 Z"/>
-      <!-- Papua -->
-      <path d="M 196,157 Q 214,158 222,168 Q 208,171 196,164 Z"/>
-      <!-- Australia -->
-      <path d="M 162,190 Q 188,182 212,192 Q 222,212 204,228 Q 182,232 164,218 Q 154,205 162,190 Z"/>
+    <circle cx="150" cy="150" r="142" fill="#ffffff" stroke="url(#goldGrad)" stroke-width="5"/>
+    <circle cx="150" cy="150" r="134" fill="none" stroke="#eab308" stroke-width="1.5" stroke-dasharray="3,2"/>
+    <g fill="url(#goldGrad)" stroke="#a16207" stroke-width="1">
+      <polygon points="150,24 155,39 171,39 158,48 163,63 150,54 137,63 142,48 129,39 145,39"/>
+      <polygon points="103,40 107,51 119,51 109,58 113,69 103,62 93,69 97,58 87,51 99,51"/>
+      <polygon points="197,40 201,51 213,51 203,58 207,69 197,62 187,69 191,58 181,51 193,51"/>
     </g>
-
-    <!-- Bintang Kecil Kiri & Kanan pada Cincin -->
-    <text x="58" y="173" fill="#1e3a8a" font-size="13" font-weight="bold">★</text>
-    <text x="249" y="173" fill="#1e3a8a" font-size="13" font-weight="bold">★</text>
-
-    <!-- Teks Melingkar Atas & Bawah pada Cincin Emas -->
-    <text fill="#1e3a8a" font-family="Georgia, serif" font-size="15.5" font-weight="900" letter-spacing="1.1">
-      <textPath href="#${uidSvg}_topArc" startOffset="50%" text-anchor="middle">PENGGERAK PEMBINA GENERUS</textPath>
+    <circle cx="150" cy="155" r="76" fill="url(#globeGrad)" stroke="#0c4a6e" stroke-width="2"/>
+    <ellipse cx="150" cy="155" rx="38" ry="76" fill="none" stroke="#bae6fd" stroke-width="1.2" opacity="0.75"/>
+    <ellipse cx="150" cy="155" rx="64" ry="76" fill="none" stroke="#bae6fd" stroke-width="1" opacity="0.55"/>
+    <line x1="74" y1="155" x2="226" y2="155" stroke="#bae6fd" stroke-width="1.2" opacity="0.75"/>
+    <path d="M 85,122 Q 150,134 215,122" fill="none" stroke="#bae6fd" stroke-width="1.1" opacity="0.7"/>
+    <path d="M 85,188 Q 150,176 215,188" fill="none" stroke="#bae6fd" stroke-width="1.1" opacity="0.7"/>
+    <path d="M 96,144 Q 108,136 122,148 Q 112,158 98,154 Z" fill="#ffffff" opacity="0.95"/>
+    <path d="M 124,158 Q 142,155 154,162 Q 140,168 125,164 Z" fill="#ffffff" opacity="0.95"/>
+    <path d="M 136,134 Q 152,126 162,138 Q 150,148 138,144 Z" fill="#ffffff" opacity="0.95"/>
+    <path d="M 164,138 Q 174,134 176,148 Q 166,152 162,146 Z" fill="#ffffff" opacity="0.95"/>
+    <path d="M 184,144 Q 204,140 212,156 Q 194,162 184,154 Z" fill="#ffffff" opacity="0.95"/>
+    <text font-size="11.2" font-weight="800" fill="#1e3a8a" letter-spacing="0.9">
+      <textPath href="#topArcPath" startOffset="50%" text-anchor="middle">PENGGERAK PEMBINA GENERUS</textPath>
     </text>
-    <text fill="#1e3a8a" font-family="Georgia, serif" font-size="16" font-weight="900" letter-spacing="1.4">
-      <textPath href="#${uidSvg}_botArc" startOffset="50%" text-anchor="middle">PPG SAK JAGAT RAT</textPath>
+    <text font-size="10.2" font-weight="800" fill="#0f172a" letter-spacing="0.5">
+      <textPath href="#botArcPath" startOffset="50%" text-anchor="middle">PPG KAB. LUMAJANG</textPath>
     </text>
-
-    <!-- Teks Melengkung Biru: BE THE TEACHER OF THE WORLD -->
-    <text fill="#25388c" font-family="Georgia, serif" font-size="15.5" font-weight="900" letter-spacing="0.8">
-      <textPath href="#${uidSvg}_mottoArc" startOffset="50%" text-anchor="middle">BE THE TEACHER OF THE WORLD</textPath>
-    </text>
-
-    <!-- Pita Biru Bawah Bertuliskan: 29 KARAKTER LUHUR -->
-    <path d="M 48,274 L 74,278 L 68,298 L 36,292 L 46,284 Z" fill="#1e2d78"/>
-    <path d="M 272,274 L 246,278 L 252,298 L 284,292 L 274,284 Z" fill="#1e2d78"/>
-    <path d="M 64,268 Q 160,296 256,268 L 250,295 Q 160,322 70,295 Z" fill="#283891" stroke="#fff" stroke-width="1.2"/>
-    <text fill="#ffffff" font-family="Arial, sans-serif" font-size="13.5" font-weight="900" letter-spacing="1">
-      <textPath href="#${uidSvg}_ribbonArc" startOffset="50%" text-anchor="middle">29 KARAKTER LUHUR</textPath>
-    </text>
-  </svg>`;
-  return wrap.firstElementChild;
+    <path d="M 52,226 Q 150,248 248,226 L 238,252 Q 150,272 62,252 Z" fill="#1e3a8a" stroke="#eab308" stroke-width="2"/>
+    <text x="150" y="246" text-anchor="middle" fill="#fde047" font-size="11" font-weight="900" letter-spacing="1.2">29 KARAKTER LUHUR</text>
+  `;
+  return svg;
 }
 
+const getCreditFooter = () => el('footer', { class: 'credit-footer' },
+  el('span', {}, 'AyoNgaji • '),
+  el('i', { style: 'color:var(--warn);font-weight:600' }, '"Dadio Gurune Jagat"'),
+  el('span', {}, ' • Pembuat Aplikasi: '),
+  el('b', {}, 'Mas Tri')
+);
+
+const STORE_KEY = 'AYONGAJI_V1';
 const SX = ['Hadir', 'Sakit', 'Izin', 'Alpa'];
-const Y = ['Ringan', 'Sedang', 'Berat'];
-const UNIT_SCOPED = ['siswa', 'guru', 'kelas', 'mapel', 'jadwal', 'kegiatan', 'surat', 'ppdb', 'presensi', 'presgu', 'nilai', 'tahfidz', 'pelanggaran', 'prestasi', 'bayar', 'kas', 'inv', 'supervisi', 'program', 'target_materi', 'capaian_siswa', 'aduan'];
-
-const M = {
-  unit: { l: 'Daftar Sekolah / Madrasah / Rombel', g: 'Pusat & Lembaga', f: [['kode', 'Kode Lembaga', 't'], ['nama', 'Nama Sekolah / Madrasah / Rombel', 't'], ['jenjang', 'Jenjang', 's', ['RA/TK', 'SD/MI', 'SMP/MTs', 'SMA/MA/SMK', 'Pesantren', 'TPQ/Madin', 'Rombel', 'Lainnya']], ['npsn', 'NPSN / NSM', 't'], ['kepala', 'Kepala Lembaga', 't'], ['alamat', 'Alamat', 't'], ['kota', 'Kota/Kabupaten', 't'], ['telp', 'No. Telp', 't'], ['waAdmin', 'No. WA Layanan (628xxx)', 't'], ['status', 'Status Lembaga', 's', ['Aktif', 'Menunggu Persetujuan', 'Nonaktif']]], c: ['kode', 'nama', 'jenjang', 'kepala', 'alamat', 'status'] },
-  pengurus: { l: 'Pengurus Pusat / PPG', g: 'Pusat & Lembaga', f: [['nama', 'Nama', 't'], ['jab', 'Jabatan', 's', ['Pembina', 'Pengawas', 'Ketua', 'Sekretaris', 'Bendahara', 'Anggota']], ['periode', 'Periode', 't'], ['hp', 'No HP', 't']] },
-  siswa: { l: 'Data Siswa / Santri', g: 'Administrasi', f: [['nis', 'NIS', 't'], ['nama', 'Nama Lengkap', 't'], ['jk', 'JK', 's', ['L', 'P']], ['kelas', 'Kelas / Rombel', 'r', 'kelas'], ['tmp', 'Tempat Lahir', 't'], ['tgl', 'Tgl Lahir', 'd'], ['ortu', 'Nama Orang Tua/Wali', 't'], ['hp', 'No HP / WA', 't'], ['alamat', 'Alamat', 'x'], ['status', 'Status', 's', ['Aktif', 'Lulus', 'Pindah', 'Keluar', 'Cuti']]], c: ['nis', 'nama', 'jk', 'kelas', 'ortu', 'hp', 'status'] },
-  guru: { l: 'Guru & Tendik', g: 'Administrasi', f: [['nip', 'NIP/NUPTK', 't'], ['nama', 'Nama Lengkap', 't'], ['jk', 'JK', 's', ['L', 'P']], ['sts', 'Kepegawaian', 's', ['PNS', 'PPPK', 'GTY', 'GTT', 'PTY', 'PTT', 'Honorer']], ['tugas', 'Jabatan / Tugas', 't'], ['mapel', 'Mapel Diampu', 't'], ['hp', 'No HP / WA', 't'], ['sert', 'Sertifikasi', 's', ['Sudah', 'Belum']], ['aktif', 'Status', 's', ['Aktif', 'Nonaktif', 'Cuti']]], c: ['nip', 'nama', 'sts', 'tugas', 'mapel', 'hp', 'aktif'] },
-  kelas: { l: 'Kelas / Rombel', g: 'Administrasi', f: [['nama', 'Nama Kelas / Rombel', 't'], ['tingkat', 'Tingkat', 't'], ['wali', 'Wali Kelas', 'r', 'guru'], ['ruang', 'Ruang', 't'], ['kap', 'Kapasitas', 'n']] },
-  mapel: { l: 'Mata Pelajaran / Materi', g: 'Administrasi', f: [['kode', 'Kode', 't'], ['nama', 'Nama Mapel', 't'], ['kel', 'Kelompok', 's', ['Umum', 'Agama', 'Muatan Lokal', 'Diniyah', 'Ekskul']], ['kkm', 'KKM', 'n'], ['targetTuntas', 'Target Ketuntasan (%)', 'n'], ['guru', 'Guru Pengampu', 'r', 'guru']] },
-  jadwal: { l: 'Jadwal Pelajaran', g: 'Administrasi', f: [['hari', 'Hari', 's', ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Ahad']], ['jam', 'Jam/Waktu', 't'], ['kelas', 'Kelas', 'r', 'kelas'], ['mapel', 'Mapel', 'r', 'mapel'], ['guru', 'Guru', 'r', 'guru']] },
-  kegiatan: { l: 'Agenda Kegiatan', g: 'Administrasi', f: [['mulai', 'Mulai', 'd'], ['selesai', 'Selesai', 'd'], ['nama', 'Kegiatan', 't'], ['kat', 'Kategori', 's', ['Akademik', 'Keagamaan', 'Kesiswaan', 'Administrasi', 'Rapat', 'Libur']], ['pj', 'Penanggung Jawab', 't'], ['status', 'Status', 's', ['Rencana', 'Terlaksana', 'Ditunda', 'Batal']]] },
-  surat: { l: 'Arsip Surat', g: 'Administrasi', f: [['tgl', 'Tanggal', 'd'], ['jenis', 'Jenis', 's', ['Masuk', 'Keluar']], ['nomor', 'Nomor Surat', 't'], ['asal', 'Asal/Tujuan', 't'], ['hal', 'Perihal', 't'], ['status', 'Status', 's', ['Proses', 'Selesai']]] },
-  ppdb: { l: 'PPDB / Santri Baru', g: 'Administrasi', f: [['nama', 'Nama Calon Siswa', 't'], ['jk', 'JK', 's', ['L', 'P']], ['asal', 'Asal Sekolah', 't'], ['ortu', 'Orang Tua', 't'], ['hp', 'No HP / WA', 't'], ['tes', 'Nilai Tes', 'n'], ['status', 'Status', 's', ['Mendaftar', 'Lulus Seleksi', 'Daftar Ulang', 'Tidak Lulus', 'Mundur']]] },
-  presensi: { l: 'Rekap Presensi Siswa', g: 'Pembelajaran & Barcode', f: [['tgl', 'Tanggal', 'd'], ['siswa', 'Siswa', 'r', 'siswa'], ['st', 'Status', 's', SX], ['ket', 'Keterangan / Metode', 't']] },
-  presgu: { l: 'Presensi Guru & PTK', g: 'Pembelajaran & Barcode', f: [['tgl', 'Tanggal', 'd'], ['guru', 'Guru / PTK', 'r', 'guru'], ['st', 'Status', 's', ['Hadir', 'Sakit', 'Izin', 'Dinas Luar', 'Alpa']], ['ket', 'Keterangan / Metode', 't']] },
-  nilai: { l: 'Nilai Siswa', g: 'Pembelajaran & Barcode', f: [['tgl', 'Tanggal', 'd'], ['siswa', 'Siswa', 'r', 'siswa'], ['mapel', 'Mapel', 'r', 'mapel'], ['jenis', 'Jenis', 's', ['Tugas', 'Ulangan Harian', 'UTS', 'UAS', 'Praktik', 'Sikap']], ['nilai', 'Nilai (0-100)', 'n'], ['smt', 'Semester', 's', ['Ganjil', 'Genap']]] },
-  tahfidz: { l: 'Tahfidz & Ibadah', g: 'Pembelajaran & Barcode', f: [['tgl', 'Tanggal', 'd'], ['siswa', 'Siswa', 'r', 'siswa'], ['keg', 'Kegiatan', 's', ['Setoran Hafalan', 'Murojaah', 'Tahsin', 'Shalat Berjamaah', 'Kitab Kuning', 'Lainnya']], ['materi', 'Materi', 't'], ['capai', 'Capaian', 't'], ['pred', 'Predikat', 's', ['Mumtaz', 'Jayyid Jiddan', 'Jayyid', 'Maqbul', 'Perlu Pembinaan']]] },
-  pelanggaran: { l: 'Pelanggaran', g: 'Kesiswaan', f: [['tgl', 'Tanggal', 'd'], ['siswa', 'Siswa', 'r', 'siswa'], ['jenis', 'Jenis Pelanggaran', 't'], ['tk', 'Tingkat', 's', Y], ['poin', 'Poin', 'n'], ['tindak', 'Pembinaan', 'x']] },
-  prestasi: { l: 'Prestasi', g: 'Kesiswaan', f: [['tgl', 'Tanggal', 'd'], ['siswa', 'Siswa', 'r', 'siswa'], ['nama', 'Prestasi/Lomba', 't'], ['tk', 'Tingkat', 's', ['Sekolah', 'Kecamatan', 'Kabupaten', 'Provinsi', 'Nasional', 'Internasional']], ['juara', 'Peringkat', 't']] },
-  bayar: { l: 'Pembayaran Siswa', g: 'Keuangan', f: [['tgl', 'Tanggal', 'd'], ['siswa', 'Siswa', 'r', 'siswa'], ['jenis', 'Jenis', 's', ['SPP', 'Uang Gedung', 'Daftar Ulang', 'Seragam', 'Buku', 'Kegiatan', 'Lainnya']], ['tag', 'Tagihan (Rp)', 'n'], ['byr', 'Dibayar (Rp)', 'n'], ['met', 'Metode', 's', ['Tunai', 'Transfer', 'QRIS', 'Scan Barcode']]] },
-  kas: { l: 'Buku Kas', g: 'Keuangan', f: [['tgl', 'Tanggal', 'd'], ['uraian', 'Uraian', 't'], ['kat', 'Kategori', 's', ['SPP', 'Dana BOS', 'Donasi', 'Gaji & Honor', 'Operasional', 'ATK', 'Pemeliharaan', 'Kegiatan', 'Lainnya']], ['masuk', 'Pemasukan (Rp)', 'n'], ['keluar', 'Pengeluaran (Rp)', 'n']] },
-  inv: { l: 'Inventaris', g: 'Keuangan', f: [['nama', 'Nama Barang', 't'], ['kat', 'Kategori', 's', ['Tanah', 'Gedung', 'Mebeler', 'Elektronik', 'Peralatan KBM', 'Buku', 'Kendaraan', 'Lainnya']], ['jml', 'Jumlah', 'n'], ['harga', 'Harga Satuan (Rp)', 'n'], ['kond', 'Kondisi', 's', ['Baik', 'Rusak Ringan', 'Rusak Berat']], ['lok', 'Lokasi', 't']] },
-  supervisi: { l: 'Supervisi Guru', g: 'Evaluasi', f: [['tgl', 'Tanggal', 'd'], ['guru', 'Guru', 'r', 'guru'], ['mapel', 'Mapel', 't'], ['skor', 'Skor (0-100)', 'n'], ['cat', 'Catatan & Tindak Lanjut', 'x']] },
-  program: { l: 'Program Kerja', g: 'Evaluasi', f: [['nama', 'Program', 't'], ['bid', 'Bidang', 's', ['Akademik', 'Keagamaan', 'Kesiswaan', 'Sarpras', 'SDM', 'Keuangan', 'Humas']], ['pj', 'Penanggung Jawab', 't'], ['target', 'Target', 'n'], ['real', 'Realisasi', 'n'], ['ang', 'Anggaran (Rp)', 'n'], ['rang', 'Realisasi Anggaran (Rp)', 'n'], ['tl', 'Kendala / Tindak Lanjut', 'x']] }
-};
-
-const SET_UNIT = [
-  ['nama', 'Nama Sekolah / Madrasah / Rombel', 't'],
-  ['jenjang', 'Jenjang Lembaga', 's', ['RA/TK', 'SD/MI', 'SMP/MTs', 'SMA/MA/SMK', 'Pesantren', 'TPQ/Madin', 'Rombel', 'Lainnya']],
-  ['npsn', 'NPSN / NSM', 't'],
-  ['alamat', 'Alamat Lengkap Lembaga (Dapat diedit Admin Utama)', 't'],
-  ['kota', 'Kota / Kabupaten', 't'],
-  ['telp', 'No. Telepon Lembaga', 't'],
-  ['waAdmin', 'No. WhatsApp Layanan Lembaga (Format: 628xxx)', 't'],
-  ['kepala', 'Nama Kepala Sekolah / Madrasah', 't'],
-  ['ta', 'Tahun Ajaran Aktif', 't'],
-  ['smt', 'Semester Aktif', 's', ['Ganjil', 'Genap']],
-  ['kkm', 'KKM Default Lembaga', 'n'],
-  ['targetMateriPct', 'Target Pencapaian Materi Siswa (%) [Editable]', 'n'],
-  ['targetTuntas', 'Target Ketuntasan Nilai (%) [Editable]', 'n'],
-  ['targetHadir', 'Target Kehadiran Siswa (%) [Editable]', 'n'],
-  ['bA', 'Batas Predikat A', 'n'],
-  ['bB', 'Batas Predikat B', 'n'],
-  ['bC', 'Batas Predikat C', 'n']
-];
-
-const NAV = [
-  ['Portal & Layanan', [['portal', '🏠 Portal Siswa & Wali'], ['aduan', '💬 Laporan & Aduan WA']]],
-  ['Ringkasan & Akademik', [['dash', '📊 Dashboard Utama'], ['absen', '☑️ Absensi Checklist Guru'], ['scanid', '📷 Scan ID Barcode Siswa'], ['kartuid', '🪪 Cetak Kartu ID Barcode'], ['rapor', '📑 Rekap Rapor'], ['cetak', '🖨️ Cetak Rapor']]],
-  ['Evaluasi', [['targetmateri', '🎯 Target Materi & Evaluasi'], ['evalcapai', '📈 Evaluasi Nilai & Kehadiran']]],
-  ['Sistem & Keamanan', [['persetujuan', '✅ Persetujuan Admin Utama'], ['akun', '🔐 Akun & Hak Lembaga'], ['set', '⚙️ Identitas, Logo & Target'], ['log', '🕒 Riwayat Aktivitas']]]
-];
-for (const k in M) {
-  let g = NAV.find(x => x[0] === M[k].g);
-  if (!g) NAV.push(g = [M[k].g, []]);
-  g[1].push([k, M[k].l]);
-}
+const UNIT_SCOPED = ['siswa', 'guru', 'kelas', 'mapel', 'target_materi', 'capaian_siswa', 'presensi', 'nilai', 'bayar', 'kas', 'kegiatan', 'pelanggaran', 'prestasi', 'aduan'];
 
 const RL = {
   superadmin: 'Admin Utama (Pusat)',
@@ -296,123 +283,236 @@ const RL = {
   wali: 'Wali Murid'
 };
 
+const ROLE_ICO = { superadmin: '🏛️', admin: '🛡️', kepsek: '🎓', guru: '👨‍🏫', tendik: '💼', siswa: '🎒', wali: '👨‍👩‍👧' };
+
 const LOGIN_CARDS = [
-  { id: 'pusat', ico: '🏛️', title: 'Admin Utama', desc: 'Pusat kendali & persetujuan lembaga', code: 'ADMIN123' },
-  { id: 'admin', ico: '🏫', title: 'Admin Lembaga', desc: 'Kelola sekolah/madrasah/rombel', code: 'OP_SMP01' },
-  { id: 'ptk', ico: '👨‍🏫', title: 'Guru / PTK / TU', desc: 'Checklist absen, scan ID & target', code: 'GURU01' },
-  { id: 'siswa', ico: '🎒', title: 'Siswa / Wali', desc: 'Portal anak, kartu ID & aduan WA', code: 'SISWA01' }
+  { id: 'superadmin', ico: '🏛️', title: 'Admin Utama', desc: 'Semua Lembaga & Persetujuan', code: 'ADMIN123' },
+  { id: 'admin', ico: '🛡️', title: 'Admin Lembaga', desc: 'Operator Sekolah / TPQ', code: 'OP_SMP01' },
+  { id: 'guru', ico: '👨‍🏫', title: 'Guru / Pengajar', desc: 'Absen, Nilai & Target Materi', code: 'GURU01' },
+  { id: 'tendik', ico: '💼', title: 'Tendik / TU', desc: 'Administrasi, SPP & Scan ID', code: 'TENDIK01' },
+  { id: 'siswa', ico: '🎒', title: 'Siswa / Santri', desc: 'Kartu ID, Materi & Nilai', code: 'SISWA01' },
+  { id: 'wali', ico: '👨‍👩‍👧', title: 'Wali Murid', desc: 'Pantau Anak & Aduan WA', code: 'WALI01' }
 ];
 
 const QUICK_ROLES = [
-  { role: 'superadmin', card: 'pusat', ico: '🏛️', label: 'Admin Utama', code: 'ADMIN123' },
-  { role: 'admin', card: 'admin', ico: '🏫', label: 'Admin SMP', code: 'OP_SMP01' },
-  { role: 'admin', card: 'admin', ico: '🕌', label: 'Admin MI', code: 'OP_MI01' },
-  { role: 'guru', card: 'ptk', ico: '☑️', label: 'Guru', code: 'GURU01' },
-  { role: 'tendik', card: 'ptk', ico: '🗂️', label: 'TU/Kasir', code: 'TENDIK01' },
-  { role: 'siswa', card: 'siswa', ico: '🎒', label: 'Siswa', code: 'SISWA01' },
-  { role: 'wali', card: 'siswa', ico: '👪', label: 'Wali', code: 'WALI01' }
+  { card: 'superadmin', ico: '🏛️', label: 'Admin Utama', code: 'ADMIN123' },
+  { card: 'admin', ico: '🛡️', label: 'Admin SMP', code: 'OP_SMP01' },
+  { card: 'admin', ico: '🕌', label: 'Admin TPQ', code: 'OP_MI01' },
+  { card: 'guru', ico: '👨‍🏫', label: 'Guru', code: 'GURU01' },
+  { card: 'tendik', ico: '💼', label: 'Tendik', code: 'TENDIK01' },
+  { card: 'siswa', ico: '🎒', label: 'Siswa', code: 'SISWA01' },
+  { card: 'wali', ico: '👨‍👩‍👧', label: 'Wali', code: 'WALI01' }
 ];
 
-const ROLE_ICO = { superadmin: '🏛️', admin: '🏫', kepsek: '🎓', guru: '👨‍🏫', tendik: '🗂️', siswa: '🎒', wali: '👪' };
-const PTK_ROLES = ['kepsek', 'guru', 'tendik'];
+let D = {}, S = {};
+let SESSION = null, activeUnitId = 'u_smp', view = 'dash', q = '', canW = false, ANIM = 1;
+let AB = { kelas: '', tgl: today() }, PS = '', CS = '';
+let splashPassed = false, selRoleLogin = 'superadmin', authTab = 'login';
+let scanMode = 'absen', scanCamStream = null, scanTimer = null, lastScannedInfo = null;
+let cloudOnline = false;
+
+const M = {
+  unit: {
+    l: 'Daftar Sekolah / Madrasah / Rombel',
+    c: ['kode', 'nama', 'jenjang', 'kepala', 'status'],
+    f: [
+      ['kode', 'Kode Lembaga', 't'],
+      ['nama', 'Nama Sekolah / Madrasah / Rombel', 't'],
+      ['jenjang', 'Jenjang', 's', ['TPQ/Madin', 'SMP/MTs', 'SD/MI', 'SMA/MA/SMK', 'Pesantren', 'RA/TK', 'Rombel']],
+      ['npsn', 'NPSN / NSM', 't'],
+      ['kepala', 'Kepala / Pembina', 't'],
+      ['alamat', 'Alamat Lengkap', 'x'],
+      ['kota', 'Kabupaten / Kota', 't'],
+      ['telp', 'No. Telepon', 't'],
+      ['waAdmin', 'No. WhatsApp Admin', 't'],
+      ['status', 'Status', 's', ['Aktif', 'Menunggu Persetujuan', 'Nonaktif']]
+    ]
+  },
+  siswa: {
+    l: 'Data Siswa / Santri',
+    c: ['nis', 'nama', 'jk', 'kelas', 'ortu', 'status'],
+    f: [
+      ['nis', 'NIS / No. Induk', 't'],
+      ['nama', 'Nama Lengkap', 't'],
+      ['jk', 'L/P', 's', ['L', 'P']],
+      ['kelas', 'Kelas / Rombel', 'r', 'kelas'],
+      ['tmp', 'Tempat Lahir', 't'],
+      ['tgl', 'Tanggal Lahir', 'd'],
+      ['ortu', 'Nama Orang Tua / Wali', 't'],
+      ['hp', 'No. WhatsApp Wali', 't'],
+      ['alamat', 'Alamat', 'x'],
+      ['status', 'Status', 's', ['Aktif', 'Lulus', 'Pindah']]
+    ]
+  },
+  guru: {
+    l: 'Data Guru & Tendik',
+    c: ['nip', 'nama', 'jk', 'sts', 'tugas', 'mapel', 'aktif'],
+    f: [
+      ['nip', 'NIP / NUPTK / ID', 't'],
+      ['nama', 'Nama Lengkap & Gelar', 't'],
+      ['jk', 'L/P', 's', ['L', 'P']],
+      ['sts', 'Status', 's', ['GTY', 'GTT', 'PNS', 'PPPK', 'Tendik']],
+      ['tugas', 'Jabatan / Tugas', 't'],
+      ['mapel', 'Mata Pelajaran / Bidang', 't'],
+      ['hp', 'No. WhatsApp', 't'],
+      ['sert', 'Sertifikasi', 's', ['Sudah', 'Belum']],
+      ['aktif', 'Status Aktif', 's', ['Aktif', 'Nonaktif']]
+    ]
+  },
+  kelas: {
+    l: 'Data Kelas / Rombel',
+    c: ['nama', 'tingkat', 'wali', 'ruang', 'kap'],
+    f: [
+      ['nama', 'Nama Kelas / Rombel', 't'],
+      ['tingkat', 'Tingkat', 't'],
+      ['wali', 'Wali Kelas / Pembina', 't'],
+      ['ruang', 'Ruang', 't'],
+      ['kap', 'Kapasitas', 'n']
+    ]
+  },
+  mapel: {
+    l: 'Mata Pelajaran / Materi',
+    c: ['kode', 'nama', 'kel', 'kkm', 'targetTuntas', 'guru'],
+    f: [
+      ['kode', 'Kode Mapel', 't'],
+      ['nama', 'Nama Mata Pelajaran', 't'],
+      ['kel', 'Kelompok', 's', ['Umum', 'Agama', 'Muatan Lokal', '29 Karakter']],
+      ['kkm', 'KKM', 'n'],
+      ['targetTuntas', 'Target Ketuntasan (%)', 'n'],
+      ['guru', 'Guru Pengampu', 't']
+    ]
+  },
+  presensi: {
+    l: 'Riwayat Presensi',
+    c: ['tgl', 'siswa', 'st', 'ket'],
+    f: [
+      ['tgl', 'Tanggal', 'd'],
+      ['siswa', 'Siswa', 'r', 'siswa'],
+      ['st', 'Status', 's', SX],
+      ['ket', 'Keterangan', 't']
+    ]
+  },
+  nilai: {
+    l: 'Data Nilai',
+    c: ['tgl', 'siswa', 'mapel', 'jenis', 'nilai', 'smt'],
+    f: [
+      ['tgl', 'Tanggal', 'd'],
+      ['siswa', 'Siswa', 'r', 'siswa'],
+      ['mapel', 'Mata Pelajaran', 't'],
+      ['jenis', 'Jenis Penilaian', 's', ['Harian', 'Tugas', 'UTS', 'UAS', 'Praktik']],
+      ['nilai', 'Nilai (0-100)', 'n'],
+      ['smt', 'Semester', 's', ['Ganjil', 'Genap']]
+    ]
+  },
+  bayar: {
+    l: 'Pembayaran SPP & Administrasi',
+    c: ['tgl', 'siswa', 'jenis', 'tag', 'byr', 'met'],
+    f: [
+      ['tgl', 'Tanggal', 'd'],
+      ['siswa', 'Siswa', 'r', 'siswa'],
+      ['jenis', 'Jenis Pembayaran', 's', ['SPP', 'Uang Gedung', 'Daftar Ulang', 'Seragam', 'Buku', 'Kegiatan', 'Lainnya']],
+      ['tag', 'Tagihan (Rp)', 'n'],
+      ['byr', 'Dibayar (Rp)', 'n'],
+      ['met', 'Metode', 's', ['Tunai', 'Transfer', 'QRIS', 'Scan Barcode']]
+    ]
+  },
+  kas: {
+    l: 'Buku Kas Lembaga',
+    c: ['tgl', 'uraian', 'kat', 'masuk', 'keluar'],
+    f: [
+      ['tgl', 'Tanggal', 'd'],
+      ['uraian', 'Uraian Transaksi', 't'],
+      ['kat', 'Kategori', 's', ['SPP', 'Dana BOS', 'Infaq / Donasi', 'Operasional', 'Gaji / Honor', 'Sarpras', 'Lainnya']],
+      ['masuk', 'Pemasukan (Rp)', 'n'],
+      ['keluar', 'Pengeluaran (Rp)', 'n']
+    ]
+  },
+  kegiatan: {
+    l: 'Agenda & Kegiatan',
+    c: ['mulai', 'selesai', 'nama', 'kat', 'pj', 'status'],
+    f: [
+      ['mulai', 'Tanggal Mulai', 'd'],
+      ['selesai', 'Tanggal Selesai', 'd'],
+      ['nama', 'Nama Kegiatan', 't'],
+      ['kat', 'Kategori', 's', ['Keagamaan', 'Akademik', 'Pembinaan PPG', 'Kesiswaan', 'Rapat']],
+      ['pj', 'Penanggung Jawab', 't'],
+      ['status', 'Status', 's', ['Terjadwal', 'Berlangsung', 'Terlaksana']]
+    ]
+  },
+  pelanggaran: {
+    l: 'Catatan Pembinaan / Pelanggaran',
+    c: ['tgl', 'siswa', 'ket', 'poin'],
+    f: [
+      ['tgl', 'Tanggal', 'd'],
+      ['siswa', 'Siswa', 'r', 'siswa'],
+      ['ket', 'Keterangan', 'x'],
+      ['poin', 'Poin', 'n']
+    ]
+  },
+  prestasi: {
+    l: 'Catatan Prestasi Siswa',
+    c: ['tgl', 'siswa', 'judul', 'tingkat'],
+    f: [
+      ['tgl', 'Tanggal', 'd'],
+      ['siswa', 'Siswa', 'r', 'siswa'],
+      ['judul', 'Nama Prestasi / Lomba', 't'],
+      ['tingkat', 'Tingkat', 's', ['Sekolah', 'Kecamatan', 'Kabupaten', 'Provinsi', 'Nasional']]
+    ]
+  }
+};
+
+const SET_UNIT = [
+  ['nama', 'Nama Sekolah / Madrasah / Rombel', 't'],
+  ['jenjang', 'Jenjang', 's', ['TPQ/Madin', 'SMP/MTs', 'SD/MI', 'SMA/MA/SMK', 'Pesantren', 'RA/TK', 'Rombel']],
+  ['npsn', 'NPSN / NSM', 't'],
+  ['kepala', 'Kepala / Pembina Lembaga', 't'],
+  ['alamat', 'Alamat Lembaga', 't'],
+  ['kota', 'Kabupaten / Kota', 't'],
+  ['telp', 'No. Telepon', 't'],
+  ['waAdmin', 'No. WhatsApp Layanan', 't'],
+  ['ta', 'Tahun Ajaran', 't'],
+  ['smt', 'Semester Aktif', 's', ['Ganjil', 'Genap']],
+  ['kkm', 'KKM Standar', 'n'],
+  ['targetMateriPct', 'Target Pencapaian Materi (%)', 'n'],
+  ['targetTuntas', 'Target Ketuntasan Nilai (%)', 'n'],
+  ['targetHadir', 'Target Kehadiran (%)', 'n'],
+  ['bA', 'Batas Nilai Predikat A', 'n'],
+  ['bB', 'Batas Nilai Predikat B', 'n'],
+  ['bC', 'Batas Nilai Predikat C', 'n']
+];
+
+const NAV = [
+  ['PUSAT & LEMBAGA', [['dash', '📊 Dashboard Utama'], ['unit', '🏫 Daftar Sekolah / Madrasah / Rombel'], ['persetujuan', '🔔 Persetujuan Pusat']]],
+  ['ADMINISTRASI', [['siswa', '🎒 Data Siswa / Santri'], ['guru', '👨‍🏫 Guru & Tendik'], ['kelas', '🏛️ Kelas / Rombel'], ['mapel', '📚 Mata Pelajaran / Materi'], ['kegiatan', '📅 Agenda Kegiatan']]],
+  ['ABSENSI & KARTU ID', [['absen', '☑️ Absensi Checklist Guru'], ['scanid', '📷 Scan Kartu ID Barcode'], ['kartuid', '🪪 Cetak Kartu ID Barcode']]],
+  ['AKADEMIK & TARGET', [['targetmateri', '🎯 Kontrol Target Materi'], ['nilai', '📝 Input Nilai'], ['evalcapai', '📈 Evaluasi Ketercapaian'], ['rapor', '📋 Rekap Rapor'], ['cetak', '🖨️ Cetak Rapor']]],
+  ['KEUANGAN & LAYANAN', [['bayar', '💳 Pembayaran SPP'], ['kas', '💰 Buku Kas Lembaga'], ['aduan', '💬 Laporan & Aduan WA'], ['prestasi', '🏆 Prestasi Siswa'], ['pelanggaran', '⚠️ Catatan Pembinaan']]],
+  ['PORTAL & PENGATURAN', [['portal', '🏠 Portal Siswa / Wali'], ['akun', '🔐 Manajemen Akun'], ['set', '⚙️ Identitas, Logo & Target'], ['log', '🕒 Riwayat Aktivitas']]]
+];
 
 const P = {
-  kepsek: { v: ['dash', 'scanid', 'kartuid', 'aduan', 'rapor', 'cetak', 'targetmateri', 'evalcapai', 'log', ...Object.keys(M).filter(x => x !== 'unit')], w: ['supervisi', 'program', 'kegiatan', 'surat', 'aduan', 'targetmateri'] },
-  guru: { v: ['dash', 'absen', 'scanid', 'kartuid', 'aduan', 'rapor', 'cetak', 'targetmateri', 'evalcapai', 'siswa', 'kelas', 'mapel', 'jadwal', 'kegiatan', 'nilai', 'tahfidz', 'pelanggaran', 'prestasi', 'presensi'], w: ['absen', 'scanid', 'nilai', 'tahfidz', 'pelanggaran', 'prestasi', 'presensi', 'aduan', 'targetmateri'] },
-  tendik: { v: ['dash', 'scanid', 'kartuid', 'aduan', 'cetak', 'targetmateri', 'evalcapai', 'siswa', 'guru', 'kelas', 'mapel', 'jadwal', 'kegiatan', 'surat', 'ppdb', 'bayar', 'kas', 'inv', 'presgu'], w: ['scanid', 'siswa', 'guru', 'kelas', 'mapel', 'jadwal', 'kegiatan', 'surat', 'ppdb', 'bayar', 'kas', 'inv', 'presgu', 'aduan'] },
-  siswa: { v: ['portal', 'kartuid', 'aduan', 'cetak', 'jadwal', 'kegiatan'], w: ['aduan'] },
-  wali: { v: ['portal', 'kartuid', 'aduan', 'cetak', 'jadwal', 'kegiatan'], w: ['aduan'] }
+  kepsek: { v: ['dash', 'siswa', 'guru', 'kelas', 'mapel', 'kegiatan', 'absen', 'scanid', 'kartuid', 'targetmateri', 'nilai', 'evalcapai', 'rapor', 'cetak', 'bayar', 'kas', 'aduan', 'prestasi', 'pelanggaran', 'set', 'log'], w: ['kegiatan', 'aduan', 'set'] },
+  guru: { v: ['dash', 'siswa', 'kelas', 'mapel', 'kegiatan', 'absen', 'scanid', 'kartuid', 'targetmateri', 'nilai', 'evalcapai', 'rapor', 'cetak', 'aduan', 'prestasi', 'pelanggaran'], w: ['absen', 'scanid', 'targetmateri', 'nilai', 'aduan', 'prestasi', 'pelanggaran'] },
+  tendik: { v: ['dash', 'siswa', 'guru', 'kelas', 'kegiatan', 'absen', 'scanid', 'kartuid', 'bayar', 'kas', 'aduan'], w: ['siswa', 'scanid', 'bayar', 'kas', 'aduan'] },
+  siswa: { v: ['portal', 'kartuid', 'aduan', 'cetak'], w: ['aduan'] },
+  wali: { v: ['portal', 'kartuid', 'aduan', 'cetak'], w: ['aduan'] }
 };
 
-const STORE_KEY = 'AYONGAJI_PPG_V5';
-let D = {}, S = {}, SESSION = null, cloudOnline = false;
-let activeUnitId = 'u_smp';
-let splashPassed = false; // Kontrol tampilan khusus logo PPG sebelum masuk aplikasi
-let authTab = 'login';    // 'login' atau 'daftar'
-let view = 'dash', q = '', canW = true, CS = '', PS = '', ANIM = 1, selRoleLogin = 'pusat';
-let scanCamStream = null, scanTimer = null, scanMode = 'absen', lastScannedInfo = null;
-
-const $ = s => document.querySelector(s);
-const el = (t, p = {}, ...k) => {
-  const e = document.createElement(t);
-  for (const [a, v] of Object.entries(p)) {
-    if (v == null) continue;
-    if (a === 'class') e.className = v;
-    else if (a === 'value') e.value = v;
-    else if (a.startsWith('on')) e[a] = v;
-    else e.setAttribute(a, v);
-  }
-  k.flat().forEach(c => e.append(c instanceof Node ? c : document.createTextNode(c == null ? '' : c)));
-  return e;
-};
-
-const num = v => Number(v) || 0;
-const rp = v => 'Rp ' + Math.round(v).toLocaleString('id-ID');
-const pc = v => (v * 100).toFixed(1) + '%';
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
-const nowTime = () => new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-let AB = { tgl: today(), kelas: '' };
-
-function toast(m) {
-  const t = $('#toast');
-  t.textContent = m;
-  t.style.display = 'block';
-  clearTimeout(toast.h);
-  toast.h = setTimeout(() => t.style.display = 'none', 3400);
-}
-
-function formatWA(phone) {
-  let p = String(phone || '').replace(/\D/g, '');
-  if (!p) return '';
-  if (p.startsWith('0')) p = '62' + p.slice(1);
-  else if (p.startsWith('8')) p = '62' + p;
-  return p;
-}
-
-function sendToWA(phone, text) {
-  const U = getUnitCfg();
-  const target = formatWA(phone || U.waAdmin || S.waAdmin);
-  if (!target) { toast('Nomor WhatsApp tujuan belum diatur.'); return; }
-  window.open(`https://wa.me/${target}?text=${encodeURIComponent(text)}`, '_blank');
-}
-
-function getCreditFooter() {
-  return el('div', { class: 'app-credit' },
-    el('strong', { style: 'color:var(--pri)' }, 'AyoNgaji'),
-    ' • ',
-    el('em', {}, '"Dadio Gurune Jagat"'),
-    ' • Pembuat Aplikasi: ',
-    el('b', {}, 'Mas Tri')
-  );
-}
-
-// ============================================================
-// MULTI-UNIT HELPERS
-// ============================================================
-function getUnits() {
-  return D.unit || [];
-}
-
-function getUnitObj(unitId) {
-  const id = unitId || activeUnitId;
-  return getUnits().find(u => u.id === id) || getUnits()[0] || { id: 'u_default', kode: 'UNIT01', nama: 'Lembaga AyoNgaji' };
-}
-
-function getUnitCfg(unitId) {
-  const u = getUnitObj(unitId);
-  S.unitConfigs = S.unitConfigs || {};
-  const cfg = S.unitConfigs[u.id] || {};
+const getUnits = () => D.unit || [];
+const getUnitObj = (id) => getUnits().find(u => u.id === (id || activeUnitId)) || getUnits()[0] || { id: 'u_smp', kode: 'SMP01', nama: 'Lembaga AyoNgaji' };
+const getUnitCfg = (id) => {
+  const u = getUnitObj(id);
+  const cfg = (S.unitConfigs && S.unitConfigs[u.id]) || {};
   return {
     nama: cfg.nama || u.nama || 'Lembaga AyoNgaji',
     jenjang: cfg.jenjang || u.jenjang || 'SMP/MTs',
     npsn: cfg.npsn || u.npsn || '-',
+    kepala: cfg.kepala || u.kepala || '-',
     alamat: cfg.alamat || u.alamat || '',
     kota: cfg.kota || u.kota || '',
     telp: cfg.telp || u.telp || '',
-    waAdmin: cfg.waAdmin || u.waAdmin || '',
+    waAdmin: cfg.waAdmin || u.waAdmin || S.waAdmin || '',
     logo: cfg.logo || '',
-    kepala: cfg.kepala || u.kepala || '',
     ta: cfg.ta || '2026/2027',
     smt: cfg.smt || 'Ganjil',
     kkm: num(cfg.kkm) || 75,
@@ -423,77 +523,94 @@ function getUnitCfg(unitId) {
     bB: num(cfg.bB) || 80,
     bC: num(cfg.bC) || 70
   };
-}
-
-function A(k) {
-  const list = D[k] || [];
-  if (!UNIT_SCOPED.includes(k)) return list;
-  const uidTarget = activeUnitId || (getUnits()[0] && getUnits()[0].id);
-  return list.filter(x => (x.unitId || 'u_smp') === uidTarget);
-}
-
-const R = {
-  siswa: () => A('siswa').filter(s => s.status !== 'Lulus').map(s => [s.nis, s.nis + ' - ' + s.nama]),
-  guru: () => A('guru').map(g => [g.nama, g.nama]),
-  kelas: () => A('kelas').map(k => [k.nama, k.nama]),
-  mapel: () => A('mapel').map(m => [m.nama, m.nama]),
-  unit: () => getUnits().map(u => [u.id, u.nama])
 };
 
-function getBarcodeVal(s, unitId) {
-  const u = getUnitObj(unitId || s.unitId);
-  const prefix = String(u.kode || 'ANG').replace(/[^A-Z0-9]/gi, '').toUpperCase();
-  return `${prefix}-${String(s.nis || '').trim()}`;
+const A = (k) => {
+  const arr = D[k] || [];
+  if (!UNIT_SCOPED.includes(k)) return arr;
+  return arr.filter(x => x.unitId === activeUnitId);
+};
+
+const R = {
+  siswa: () => A('siswa').map(s => [s.nis, `${s.nama} (${s.kelas || '-'})`]),
+  kelas: () => A('kelas').map(k => [k.nama, k.nama]),
+  unit: () => getUnits().map(u => [u.id, `${u.kode} - ${u.nama}`])
+};
+
+const getBarcodeVal = (s) => `${(getUnitObj(s.unitId).kode || 'ANG').toUpperCase()}-${String(s.nis).trim().toUpperCase()}`;
+
+let cloudSyncedOnce = false;
+let realtimeTimer = null;
+
+function safeRealtimeRender() {
+  clearTimeout(realtimeTimer);
+  realtimeTimer = setTimeout(() => {
+    const tag = document.activeElement && document.activeElement.tagName;
+    if (['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) return;
+    if ($('#modal') && $('#modal').style.display === 'flex') return;
+    ANIM = 0;
+    render(true);
+  }, 400);
 }
 
 async function syncToCloud(specificModul) {
   if (!sb) return;
   try {
-    await sb.from('sim_settings').upsert({ id: 'main', config: S, updated_at: new Date() });
+    await sb.from('sim_settings').upsert({ id: 'main', config: S, updated_at: new Date().toISOString() });
     const keys = specificModul ? [specificModul] : Object.keys(D);
-    const rows = keys.map(modul => ({ modul, items: D[modul] || [], updated_at: new Date() }));
-    if (rows.length) await sb.from('sim_data').upsert(rows);
+    for (const k of keys) {
+      if (Array.isArray(D[k])) {
+        await sb.from('sim_data').upsert({ modul: k, items: D[k], updated_at: new Date().toISOString() });
+      }
+    }
     cloudOnline = true;
-  } catch (e) { cloudOnline = false; }
+  } catch (e) {
+    cloudOnline = false;
+  }
 }
 
 async function initCloudRealtime() {
   if (!sb) return;
   try {
     const { data: st } = await sb.from('sim_settings').select('config').eq('id', 'main').maybeSingle();
-    if (st && st.config) S = st.config;
+    if (st && st.config) S = { ...S, ...st.config };
 
     const { data: rows, error } = await sb.from('sim_data').select('*');
     if (!error) {
       cloudOnline = true;
       if (rows && rows.length) {
-        rows.forEach(r => { D[r.modul] = r.items; });
+        rows.forEach(r => { if (r && r.modul && Array.isArray(r.items)) D[r.modul] = r.items; });
         localStorage.setItem(STORE_KEY, JSON.stringify({ D, S }));
-        render();
       } else {
         await syncToCloud();
+      }
+      if (!cloudSyncedOnce) {
+        cloudSyncedOnce = true;
+        ANIM = 0;
+        render(true);
       }
     }
 
     sb.channel('sim-realtime')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'sim_data' }, payload => {
-        if (payload.new && payload.new.modul) {
+        if (payload.new && payload.new.modul && Array.isArray(payload.new.items)) {
           D[payload.new.modul] = payload.new.items;
           localStorage.setItem(STORE_KEY, JSON.stringify({ D, S }));
-          render();
+          safeRealtimeRender();
         }
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'sim_settings' }, payload => {
         if (payload.new && payload.new.config) {
-          S = payload.new.config;
+          S = { ...S, ...payload.new.config };
           localStorage.setItem(STORE_KEY, JSON.stringify({ D, S }));
-          render();
+          safeRealtimeRender();
         }
       })
       .subscribe();
-  } catch (e) { cloudOnline = false; }
+  } catch (e) {
+    cloudOnline = false;
+  }
 }
-
 function initStorage() {
   try {
     const raw = localStorage.getItem(STORE_KEY);
@@ -640,7 +757,7 @@ function setSession(ses) {
   }
   AB.kelas = '';
   ANIM = 1;
-  render();
+  render(false);
 }
 
 const ROLE = () => SESSION ? SESSION.role : null;
@@ -682,18 +799,21 @@ function logAct(a, m, d, s) {
 }
 
 function put(k, id, data, silent) {
-  if (UNIT_SCOPED.includes(k) && !data.unitId) {
-    data.unitId = activeUnitId || (getUnits()[0] && getUnits()[0].id);
-  }
+  if (UNIT_SCOPED.includes(k) && !data.unitId) data.unitId = activeUnitId || (getUnits()[0] && getUnits()[0].id);
   data._t = Date.now();
   const a = D[k] = D[k] || [];
   const i = a.findIndex(x => x.id === id);
   const r = { id, ...data };
   i < 0 ? a.push(r) : a[i] = r;
+  if (k === 'unit') {
+    S.unitConfigs = S.unitConfigs || {};
+    S.unitConfigs[id] = { ...(S.unitConfigs[id] || {}), nama: r.nama, jenjang: r.jenjang, npsn: r.npsn, kepala: r.kepala, alamat: r.alamat, kota: r.kota, telp: r.telp, waAdmin: r.waAdmin };
+  }
   if (!silent) { logAct('Simpan', k, data); toast('Data berhasil disimpan'); }
   saveStorage(k);
   if (!silent) saveStorage('log');
-  render();
+  ANIM = 0;
+  render(true);
 }
 
 function del(k, id) {
@@ -703,55 +823,52 @@ function del(k, id) {
   saveStorage(k);
   saveStorage('log');
   toast('Data dihapus');
-  render();
+  ANIM = 0;
+  render(true);
 }
 
-// Simpan konfigurasi lembaga (Langsung jika Admin Utama, Ajukan Persetujuan jika Admin Lembaga)
 function putUnitCfg(d, forceDirect = false) {
   const uidTarget = activeUnitId || (getUnits()[0] && getUnits()[0].id);
   const uObj = getUnitObj(uidTarget);
-
   if (ROLE() === 'superadmin' || forceDirect) {
     S.unitConfigs = S.unitConfigs || {};
     S.unitConfigs[uidTarget] = { ...(S.unitConfigs[uidTarget] || {}), ...d };
     const idx = (D.unit || []).findIndex(u => u.id === uidTarget);
     if (idx >= 0) {
-      D.unit[idx] = {
-        ...D.unit[idx],
-        nama: d.nama || D.unit[idx].nama,
-        jenjang: d.jenjang || D.unit[idx].jenjang,
-        npsn: d.npsn || D.unit[idx].npsn,
-        kepala: d.kepala || D.unit[idx].kepala,
-        alamat: d.alamat || D.unit[idx].alamat,
-        kota: d.kota || D.unit[idx].kota,
-        telp: d.telp || D.unit[idx].telp,
-        waAdmin: d.waAdmin || D.unit[idx].waAdmin
-      };
+      D.unit[idx] = { ...D.unit[idx], nama: d.nama || D.unit[idx].nama, jenjang: d.jenjang || D.unit[idx].jenjang, npsn: d.npsn || D.unit[idx].npsn, kepala: d.kepala || D.unit[idx].kepala, alamat: d.alamat || D.unit[idx].alamat, kota: d.kota || D.unit[idx].kota, telp: d.telp || D.unit[idx].telp, waAdmin: d.waAdmin || D.unit[idx].waAdmin };
       saveStorage('unit');
     }
     logAct('Simpan Identitas & Target Lembaga', 'set', {}, d.nama || uObj.nama);
     saveStorage('log');
     toast('✅ Identitas, Logo & Target Lembaga berhasil disimpan!');
-    render();
+    ANIM = 0;
+    render(true);
   } else {
     D.pending_changes = D.pending_changes || [];
-    const reqItem = {
-      id: uid(),
-      tgl: today(),
-      unitId: uidTarget,
-      unitNama: uObj.nama,
-      pemohon: SESSION.nama,
-      perubahan: d,
-      status: 'Menunggu',
-      _t: Date.now()
-    };
-    D.pending_changes.unshift(reqItem);
+    D.pending_changes.unshift({ id: uid(), tgl: today(), unitId: uidTarget, unitNama: uObj.nama, pemohon: SESSION.nama, perubahan: d, status: 'Menunggu', _t: Date.now() });
     logAct('Ajukan Perubahan Identitas/Logo', 'persetujuan', {}, uObj.nama);
     saveStorage('pending_changes');
     saveStorage('log');
-    toast('📩 Pengajuan perubahan logo/identitas dikirim! Menunggu persetujuan Admin Utama.');
-    render();
+    toast('📩 Pengajuan perubahan dikirim! Menunggu persetujuan Admin Utama.');
+    ANIM = 0;
+    render(true);
   }
+}
+
+function openQuickEditUnitName() {
+  const uObj = getUnitObj(activeUnitId);
+  const inpNama = el('input', { value: uObj.nama || '' });
+  $('#box').replaceChildren(
+    el('h3', { style: 'margin:0 0 8px;color:var(--pri)' }, '✏️ Edit Nama Lembaga Aktif'),
+    el('p', { class: 'sub' }, `Kode Lembaga: ${uObj.kode || '-'}`),
+    el('label', { style: 'font-size:12px;font-weight:600;color:var(--mut)' }, 'Nama Sekolah / Madrasah / Rombel'),
+    inpNama,
+    el('div', { style: 'display:flex;gap:8px;margin-top:16px;justify-content:flex-end' },
+      el('button', { class: 'btn o', onclick: closeM }, 'Batal'),
+      el('button', { class: 'btn', onclick: () => { const val = inpNama.value.trim(); if (!val) { toast('Nama lembaga tidak boleh kosong.'); return; } putUnitCfg({ nama: val }, true); closeM(); } }, '💾 Simpan Nama')
+    )
+  );
+  $('#modal').style.display = 'flex';
 }
 
 const REQ = { unit: ['kode', 'nama'], siswa: ['nis', 'nama'], guru: ['nama'], kelas: ['nama'], mapel: ['nama'], kas: ['tgl', 'uraian'], presensi: ['tgl', 'siswa'], nilai: ['siswa', 'mapel', 'nilai'] };
@@ -790,10 +907,7 @@ function form(fields, vals, onSave, title) {
       closeM();
     }
   }, '💾 Simpan Data');
-  $('#box').replaceChildren(
-    el('h3', { style: 'margin:0 0 14px;color:var(--pri)' }, title), g,
-    el('div', { style: 'display:flex;gap:8px;margin-top:16px;justify-content:flex-end' }, el('button', { class: 'btn o', onclick: closeM }, 'Batal'), save)
-  );
+  $('#box').replaceChildren(el('h3', { style: 'margin:0 0 14px;color:var(--pri)' }, title), g, el('div', { style: 'display:flex;gap:8px;margin-top:16px;justify-content:flex-end' }, el('button', { class: 'btn o', onclick: closeM }, 'Batal'), save));
   $('#modal').style.display = 'flex';
 }
 const closeM = () => $('#modal').style.display = 'none';
@@ -803,57 +917,28 @@ function openNaikKelasModal(singleSiswa) {
   const kelasOpts = A('kelas').map(k => k.nama);
   const inpDari = el('select', {}, el('option', { value: '' }, '- pilih kelas asal -'), kelasOpts.map(k => el('option', { value: k }, k)));
   const inpKe = el('select', {}, el('option', { value: '' }, '- pilih kelas tujuan / lulus -'), kelasOpts.map(k => el('option', { value: k }, k)), el('option', { value: '__LULUS__' }, '🎓 Lulus / Alumni'));
-
   if (singleSiswa) {
     $('#box').replaceChildren(
       el('h3', { style: 'margin:0 0 8px;color:var(--pri)' }, '🎓 Pindah / Naik Kelas Siswa'),
       el('div', { class: 'note' }, el('b', {}, singleSiswa.nama), ` (NIS: ${singleSiswa.nis}) — Kelas saat ini: `, el('b', {}, singleSiswa.kelas || '-')),
-      el('p', { class: 'sub', style: 'margin-bottom:10px' }, 'Cukup ubah kelasnya di sini. Seluruh riwayat Nilai, Target Materi, Presensi, dan Pembayaran tetap terhubung ke NIS.'),
-      el('label', { style: 'font-size:12px;font-weight:600;color:var(--mut)' }, 'Pilih Kelas Baru / Status Kelulusan'),
       inpKe,
       el('div', { style: 'display:flex;gap:8px;margin-top:16px;justify-content:flex-end' },
         el('button', { class: 'btn o', onclick: closeM }, 'Batal'),
-        el('button', {
-          class: 'btn',
-          onclick: () => {
-            if (!inpKe.value) { toast('Pilih kelas tujuan terlebih dahulu.'); return; }
-            const upd = inpKe.value === '__LULUS__' ? { ...singleSiswa, status: 'Lulus' } : { ...singleSiswa, kelas: inpKe.value, status: 'Aktif' };
-            put('siswa', singleSiswa.id, upd);
-            closeM();
-            toast(inpKe.value === '__LULUS__' ? `${singleSiswa.nama} ditandai Lulus.` : `${singleSiswa.nama} berhasil naik ke kelas ${inpKe.value}!`);
-          }
-        }, '✅ Simpan Perubahan Kelas')
+        el('button', { class: 'btn', onclick: () => { if (!inpKe.value) return; const upd = inpKe.value === '__LULUS__' ? { ...singleSiswa, status: 'Lulus' } : { ...singleSiswa, kelas: inpKe.value, status: 'Aktif' }; put('siswa', singleSiswa.id, upd); closeM(); } }, '✅ Simpan')
       )
     );
   } else {
     $('#box').replaceChildren(
-      el('h3', { style: 'margin:0 0 8px;color:var(--pri)' }, '🎓 Kenaikan Kelas Massal (Per Rombel)'),
-      el('p', { class: 'sub' }, 'Pindahkan seluruh siswa aktif dari kelas lama ke kelas baru sekaligus tanpa mengubah NIS maupun riwayat akademik.'),
-      el('div', { class: 'fg' },
-        el('div', {}, el('label', {}, 'Dari Kelas Asal'), inpDari),
-        el('div', {}, el('label', {}, 'Naik ke Kelas Tujuan'), inpKe)
-      ),
+      el('h3', { style: 'margin:0 0 8px;color:var(--pri)' }, '🎓 Kenaikan Kelas Massal'),
+      el('div', { class: 'fg' }, el('div', {}, el('label', {}, 'Dari Kelas'), inpDari), el('div', {}, el('label', {}, 'Ke Kelas'), inpKe)),
       el('div', { style: 'display:flex;gap:8px;margin-top:16px;justify-content:flex-end' },
         el('button', { class: 'btn o', onclick: closeM }, 'Batal'),
-        el('button', {
-          class: 'btn',
-          onclick: () => {
-            if (!inpDari.value || !inpKe.value) { toast('Pilih kelas asal dan kelas tujuan.'); return; }
-            if (inpDari.value === inpKe.value) { toast('Kelas asal dan tujuan tidak boleh sama.'); return; }
-            const targetList = A('siswa').filter(s => s.status === 'Aktif' && s.kelas === inpDari.value);
-            if (!targetList.length) { toast('Tidak ada siswa aktif di kelas ' + inpDari.value); return; }
-            targetList.forEach(s => {
-              const upd = inpKe.value === '__LULUS__' ? { ...s, status: 'Lulus' } : { ...s, kelas: inpKe.value };
-              put('siswa', s.id, upd, true);
-            });
-            logAct('Kenaikan Kelas Massal', 'siswa', {}, `${targetList.length} siswa dari ${inpDari.value} → ${inpKe.value === '__LULUS__' ? 'Lulus' : inpKe.value}`);
-            saveStorage('siswa');
-            saveStorage('log');
-            closeM();
-            render();
-            toast(`✅ ${targetList.length} siswa berhasil diproses kenaikan kelasnya!`);
-          }
-        }, '🚀 Proses Kenaikan Kelas')
+        el('button', { class: 'btn', onclick: () => {
+          if (!inpDari.value || !inpKe.value || inpDari.value === inpKe.value) return;
+          const targetList = A('siswa').filter(s => s.status === 'Aktif' && s.kelas === inpDari.value);
+          targetList.forEach(s => put('siswa', s.id, inpKe.value === '__LULUS__' ? { ...s, status: 'Lulus' } : { ...s, kelas: inpKe.value }, true));
+          saveStorage('siswa'); closeM(); ANIM = 0; render(true); toast(`✅ ${targetList.length} siswa diproses!`);
+        } }, '🚀 Proses')
       )
     );
   }
@@ -866,13 +951,13 @@ function tableFor(k) {
   const wrap = el('div', { class: 'tw' });
   const draw = () => {
     const rows = A(k).filter(r => scope(k, r)).filter(r => !q || cols.concat(m.f).map(f => disp(f, r[f[0]])).join(' ').toLowerCase().includes(q.toLowerCase())).sort((a, b) => (b._t || 0) - (a._t || 0));
-    if (!rows.length) { wrap.replaceChildren(el('div', { class: 'empty' }, A(k).length ? 'Tidak ada data yang cocok dengan pencarian.' : 'Belum ada data di lembaga ini.')); return; }
+    if (!rows.length) { wrap.replaceChildren(el('div', { class: 'empty' }, A(k).length ? 'Tidak ada data yang cocok.' : 'Belum ada data di lembaga ini.')); return; }
     wrap.replaceChildren(el('table', {},
       el('thead', {}, el('tr', {}, cols.map(f => el('th', {}, f[1])), canW ? el('th', {}, 'Aksi') : null)),
       el('tbody', {}, rows.map(r => el('tr', {},
         cols.map(f => el('td', { class: f[2] === 'n' ? 'n' : '' }, disp(f, r[f[0]]))),
         canW ? el('td', {},
-          k === 'unit' ? [el('button', { class: 'btn s', onclick: () => { activeUnitId = r.id; AB.kelas = ''; toast('Masuk ke lembaga: ' + r.nama); render(); } }, '🏫 Buka'), ' '] : null,
+          k === 'unit' ? [el('button', { class: 'btn s', onclick: () => { activeUnitId = r.id; AB.kelas = ''; toast('Masuk ke lembaga: ' + r.nama); ANIM = 1; render(true); } }, '🏫 Buka'), ' '] : null,
           k === 'siswa' ? [el('button', { class: 'btn s', onclick: () => openNaikKelasModal(r) }, '🎓 Naik Kelas'), ' '] : null,
           el('button', { class: 'btn o s', onclick: () => form(m.f, r, d => put(k, r.id, d), 'Ubah ' + m.l) }, 'Ubah'), ' ',
           (() => {
@@ -896,18 +981,16 @@ function csv(k) {
   const m = M[k];
   const rows = [m.f.map(f => f[1])].concat(A(k).map(r => m.f.map(f => disp(f, r[f[0]]))));
   const t = '\ufeff' + rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\n');
-  const blob = new Blob([t], { type: 'text/csv;charset=utf-8;' });
-  const a = el('a', { href: URL.createObjectURL(blob), download: `${k}_${getUnitObj().kode}_${today()}.csv` });
+  const a = el('a', { href: URL.createObjectURL(new Blob([t], { type: 'text/csv;charset=utf-8;' })), download: `${k}_${getUnitObj().kode}_${today()}.csv` });
   a.click();
-  toast('File CSV berhasil diunduh');
+  toast('File CSV diunduh');
 }
 
 function impor(k) {
   const m = M[k];
   const i = el('input', { type: 'file', accept: '.csv,text/csv' });
   i.onchange = async () => {
-    const f = i.files[0];
-    if (!f) return;
+    const f = i.files[0]; if (!f) return;
     const rows = [], t = (await f.text()).replace(/^\ufeff/, '');
     let r = [], c = '', q = false;
     for (let x = 0; x < t.length; x++) {
@@ -931,813 +1014,182 @@ function impor(k) {
         d[fl[0]] = v;
       });
       if (chk(k, null, d)) { bad++; continue; }
-      put(k, uid(), d, true);
-      ok++;
+      put(k, uid(), d, true); ok++;
     }
-    logAct('Impor CSV', k, {}, ok + ' baris dari ' + f.name);
-    saveStorage(k);
-    saveStorage('log');
-    render();
-    toast(`${ok} baris berhasil diimpor, ${bad} dilewati`);
+    saveStorage(k); ANIM = 0; render(true); toast(`${ok} baris diimpor, ${bad} dilewati`);
   };
   i.click();
 }
 
-// ============================================================
-// MODUL PERSETUJUAN ADMIN UTAMA (LEMBAGA BARU & PERUBAHAN LOGO/ALAMAT)
-// ============================================================
 function persetujuanView() {
   const pendingUnits = getUnits().filter(u => u.status === 'Menunggu Persetujuan');
   const pendingChanges = (D.pending_changes || []).filter(c => c.status === 'Menunggu');
-
-  const approveUnit = (u) => {
-    const idx = (D.unit || []).findIndex(x => x.id === u.id);
-    if (idx >= 0) D.unit[idx].status = 'Aktif';
-    logAct('Setujui Lembaga Baru', 'unit', {}, u.nama);
-    saveStorage('unit');
-    saveStorage('log');
-    toast(`✅ Lembaga "${u.nama}" telah disetujui dan aktif!`);
-    render();
-  };
-
-  const rejectUnit = (u) => {
-    D.unit = (D.unit || []).filter(x => x.id !== u.id);
-    D.accounts = (D.accounts || []).filter(a => a.unitId !== u.id);
-    saveStorage('unit');
-    saveStorage('accounts');
-    toast(`Pendaftaran lembaga "${u.nama}" ditolak.`);
-    render();
-  };
-
-  const approveChange = (req) => {
-    const prevUnit = activeUnitId;
-    activeUnitId = req.unitId;
-    putUnitCfg(req.perubahan, true);
-    activeUnitId = prevUnit;
-    req.status = 'Disetujui';
-    saveStorage('pending_changes');
-    toast(`✅ Perubahan identitas/logo untuk ${req.unitNama} telah disetujui!`);
-    render();
-  };
-
-  const rejectChange = (req) => {
-    req.status = 'Ditolak';
-    saveStorage('pending_changes');
-    toast(`Pengajuan perubahan ${req.unitNama} ditolak.`);
-    render();
-  };
-
   return [
-    el('p', { class: 'sub' }, 'Pusat kontrol Admin Utama untuk menyetujui pendaftaran sekolah/madrasah/rombel baru maupun pengajuan perubahan logo, alamat, dan identitas lembaga.'),
-    el('h3', { style: 'margin:10px 0 8px' }, `🏫 1. Pendaftaran Lembaga / Rombel Baru (${pendingUnits.length})`),
+    el('p', { class: 'sub' }, 'Persetujuan pendaftaran lembaga baru maupun perubahan identitas lembaga.'),
+    el('h3', { style: 'margin:10px 0 8px' }, `🏫 Pendaftaran Lembaga Baru (${pendingUnits.length})`),
     pendingUnits.length ? pendingUnits.map(u => el('div', { class: 'paper' },
-      el('div', { style: 'display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px' },
-        el('div', {},
-          el('span', { class: 'badge warn' }, 'Menunggu Persetujuan'),
-          el('h3', { style: 'margin:6px 0 4px' }, `${u.nama} (${u.jenjang})`),
-          el('div', { class: 'sub', style: 'margin:0' }, `Kode: ${u.kode} • Kepala: ${u.kepala || '-'} • Alamat: ${u.alamat || '-'}`)
-        ),
-        el('div', { style: 'display:flex;gap:8px' },
-          el('button', { class: 'btn', onclick: () => approveUnit(u) }, '✅ Setujui & Aktifkan'),
-          el('button', { class: 'btn d', onclick: () => rejectUnit(u) }, 'Tolak')
-        )
-      )
-    )) : el('div', { class: 'note' }, 'Tidak ada pendaftaran lembaga baru yang menunggu persetujuan.'),
-
-    el('h3', { style: 'margin:18px 0 8px' }, `🎨 2. Pengajuan Perubahan Logo, Alamat & Identitas Lembaga (${pendingChanges.length})`),
+      el('b', {}, `${u.nama} (${u.jenjang})`), ' ',
+      el('button', { class: 'btn s', onclick: () => { u.status = 'Aktif'; saveStorage('unit'); render(true); toast('Disetujui!'); } }, '✅ Setujui')
+    )) : el('div', { class: 'note' }, 'Tidak ada pendaftaran baru.'),
+    el('h3', { style: 'margin:16px 0 8px' }, `🎨 Pengajuan Perubahan Identitas (${pendingChanges.length})`),
     pendingChanges.length ? pendingChanges.map(req => el('div', { class: 'paper' },
-      el('div', { style: 'display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px' },
-        el('div', { style: 'flex:1' },
-          el('span', { class: 'badge warn' }, 'Menunggu Persetujuan Admin Utama'),
-          el('h3', { style: 'margin:6px 0 4px' }, `${req.unitNama} (Diajukan oleh: ${req.pemohon})`),
-          req.perubahan.logo ? el('div', { style: 'margin:8px 0' }, el('small', {}, 'Pratinjau Logo Baru:'), el('br'), el('img', { src: req.perubahan.logo, style: 'width:68px;height:68px;object-fit:contain;border:1px solid var(--bd);border-radius:10px;background:#fff;padding:4px' })) : null,
-          el('div', { style: 'font-size:12.5px;color:var(--tx);margin-top:6px' },
-            Object.entries(req.perubahan).filter(([k, v]) => k !== 'logo' && v !== '').map(([k, v]) => el('div', {}, `• ${k}: `, el('b', {}, String(v))))
-          )
-        ),
-        el('div', { style: 'display:flex;gap:8px' },
-          el('button', { class: 'btn', onclick: () => approveChange(req) }, '✅ Setujui Perubahan'),
-          el('button', { class: 'btn d', onclick: () => rejectChange(req) }, 'Tolak')
-        )
-      )
-    )) : el('div', { class: 'note' }, 'Tidak ada pengajuan perubahan logo/identitas lembaga yang tertunda.')
+      el('b', {}, req.unitNama), ' ',
+      el('button', { class: 'btn s', onclick: () => { const prev = activeUnitId; activeUnitId = req.unitId; putUnitCfg(req.perubahan, true); activeUnitId = prev; req.status = 'Disetujui'; saveStorage('pending_changes'); render(true); } }, '✅ Setujui')
+    )) : el('div', { class: 'note' }, 'Tidak ada pengajuan perubahan.')
   ];
 }
 
-// ============================================================
-// ABSENSI CHECKLIST GURU
-// ============================================================
 function absen() {
   const ks = A('kelas').map(k => k.nama);
   if (!AB.kelas && ks.length) AB.kelas = ks[0];
   const sis = A('siswa').filter(s => s.status === 'Aktif' && s.kelas === AB.kelas).sort((a, b) => a.nama.localeCompare(b.nama));
   const uId = getUnitObj().id;
-  const ex = {}, stateMap = {};
+  const ex = {}, stateMap = {}, pillMap = {};
   A('presensi').filter(p => p.tgl === AB.tgl).forEach(p => ex[p.siswa] = p);
-
-  const kel = el('select', { onchange: e => { AB.kelas = e.target.value; render(); }, style: 'max-width:200px' }, ks.map(k => el('option', { value: k }, 'Kelas: ' + k)));
+  const kel = el('select', { onchange: e => { AB.kelas = e.target.value; ANIM = 0; render(true); }, style: 'max-width:200px' }, ks.map(k => el('option', { value: k }, 'Kelas: ' + k)));
   kel.value = AB.kelas;
-  const tg = el('input', { type: 'date', value: AB.tgl, onchange: e => { AB.tgl = e.target.value || today(); render(); }, style: 'max-width:170px' });
-
-  const pillMap = {};
+  const tg = el('input', { type: 'date', value: AB.tgl, onchange: e => { AB.tgl = e.target.value || today(); ANIM = 0; render(true); }, style: 'max-width:170px' });
   const setStatusRow = (nis, stVal) => {
     stateMap[nis] = stVal;
-    SX.forEach(opt => {
-      const btn = pillMap[nis][opt];
-      btn.className = 'chk-pill' + (stVal === opt ? ' on-' + opt : '');
-      btn.querySelector('span.box-ico').textContent = stVal === opt ? '☑' : '☐';
-    });
+    SX.forEach(opt => { const btn = pillMap[nis][opt]; btn.className = 'chk-pill' + (stVal === opt ? ' on-' + opt : ''); btn.querySelector('span.box-ico').textContent = stVal === opt ? '☑' : '☐'; });
   };
-
   const rows = sis.map((s, idx) => {
     const curSt = (ex[s.nis] || {}).st || 'Hadir';
-    stateMap[s.nis] = curSt;
-    pillMap[s.nis] = {};
-
+    stateMap[s.nis] = curSt; pillMap[s.nis] = {};
     const grp = el('div', { class: 'chk-group' }, SX.map(opt => {
-      const b = el('button', {
-        type: 'button',
-        class: 'chk-pill' + (curSt === opt ? ' on-' + opt : ''),
-        onclick: () => setStatusRow(s.nis, opt)
-      }, el('span', { class: 'box-ico' }, curSt === opt ? '☑' : '☐'), opt);
-      pillMap[s.nis][opt] = b;
-      return b;
+      const b = el('button', { type: 'button', class: 'chk-pill' + (curSt === opt ? ' on-' + opt : ''), onclick: () => setStatusRow(s.nis, opt) }, el('span', { class: 'box-ico' }, curSt === opt ? '☑' : '☐'), opt);
+      pillMap[s.nis][opt] = b; return b;
     }));
-
-    return el('tr', {},
-      el('td', { class: 'n' }, idx + 1),
-      el('td', {}, el('b', {}, s.nama), el('small', { style: 'display:block;color:var(--mut)' }, 'NIS: ' + s.nis)),
-      el('td', {}, grp),
-      el('td', {}, ex[s.nis] ? el('span', { class: 'badge' }, ex[s.nis].ket || 'Tersimpan') : el('small', { style: 'color:var(--mut)' }, 'Belum disimpan'))
-    );
+    return el('tr', {}, el('td', { class: 'n' }, idx + 1), el('td', {}, el('b', {}, s.nama), el('small', { style: 'display:block;color:var(--mut)' }, 'NIS: ' + s.nis)), el('td', {}, grp), el('td', {}, ex[s.nis] ? el('span', { class: 'badge' }, ex[s.nis].ket || 'Tersimpan') : '-'));
   });
-
-  const simpan = el('button', {
-    class: 'btn',
-    onclick: () => {
-      sis.forEach(s => {
-        const recId = `${uId}_${AB.tgl}_${s.nis}`;
-        put('presensi', recId, { ...(ex[s.nis] || {}), unitId: uId, tgl: AB.tgl, siswa: s.nis, st: stateMap[s.nis], ket: `Checklist Guru (${SESSION.nama})` }, true);
-      });
-      logAct('Absensi Checklist Guru', 'presensi', {}, `${AB.kelas} | ${AB.tgl} (${sis.length} siswa)`);
-      saveStorage('presensi');
-      saveStorage('log');
-      render();
-      toast(`✅ Checklist absensi kelas ${AB.kelas} berhasil disimpan!`);
-    }
-  }, '💾 Simpan Checklist Absensi');
-
-  const semuaHadir = el('button', {
-    class: 'btn o',
-    onclick: () => sis.forEach(s => setStatusRow(s.nis, 'Hadir'))
-  }, '☑️ Centang Semua Hadir');
-
   return [
-    el('p', { class: 'sub' }, 'Klik kotak checklist status kehadiran (Hadir / Sakit / Izin / Alpa) untuk setiap siswa lalu klik Simpan.'),
-    el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center' }, tg, kel, ...(canW && sis.length ? [semuaHadir, simpan] : [])),
-    sis.length ? el('div', { class: 'tw' }, el('table', {},
-      el('thead', {}, el('tr', {}, ['No', 'Nama Siswa & NIS', 'Checklist Kehadiran', 'Keterangan'].map(h => el('th', {}, h)))),
-      el('tbody', {}, rows)
-    )) : el('div', { class: 'empty' }, ks.length ? 'Tidak ada siswa aktif di kelas ini.' : 'Tambahkan data Kelas dan Siswa terlebih dahulu.')
+    el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px' }, tg, kel, canW && sis.length ? el('button', { class: 'btn', onclick: () => { sis.forEach(s => put('presensi', `${uId}_${AB.tgl}_${s.nis}`, { unitId: uId, tgl: AB.tgl, siswa: s.nis, st: stateMap[s.nis], ket: `Checklist (${SESSION.nama})` }, true)); saveStorage('presensi'); render(true); toast('✅ Absensi disimpan!'); } }, '💾 Simpan Absensi') : null),
+    sis.length ? el('div', { class: 'tw' }, el('table', {}, el('thead', {}, el('tr', {}, ['No', 'Nama Siswa', 'Kehadiran', 'Ket'].map(h => el('th', {}, h)))), el('tbody', {}, rows))) : el('div', { class: 'empty' }, 'Belum ada siswa di kelas ini.')
   ];
 }
 
-// ============================================================
-// KARTU ID BARCODE & QR SISWA
-// ============================================================
 let krtKelasFilter = '';
 function kartuidView() {
   const U = getUnitCfg();
-  const role = ROLE();
-  const isSiswaWali = role === 'siswa' || role === 'wali';
   const ks = A('kelas').map(k => k.nama);
   if (!krtKelasFilter && ks.length) krtKelasFilter = ks[0];
-
-  const sisList = A('siswa').filter(s => s.status === 'Aktif' && (isSiswaWali ? myNis().includes(s.nis) : (!krtKelasFilter || krtKelasFilter === 'ALL' || s.kelas === krtKelasFilter)));
-
-  const pickKls = !isSiswaWali ? el('select', {
-    style: 'max-width:220px',
-    onchange: e => { krtKelasFilter = e.target.value; render(); }
-  }, el('option', { value: 'ALL' }, 'Semua Kelas'), ks.map(k => el('option', { value: k }, 'Kelas: ' + k))) : null;
-  if (pickKls) pickKls.value = krtKelasFilter;
-
+  const sisList = A('siswa').filter(s => s.status === 'Aktif' && (!krtKelasFilter || krtKelasFilter === 'ALL' || s.kelas === krtKelasFilter));
+  const pickKls = el('select', { style: 'max-width:220px', onchange: e => { krtKelasFilter = e.target.value; render(true); } }, el('option', { value: 'ALL' }, 'Semua Kelas'), ks.map(k => el('option', { value: k }, 'Kelas: ' + k)));
+  pickKls.value = krtKelasFilter;
   const grid = el('div', { class: 'id-grid' }, sisList.map(s => {
     const codeVal = getBarcodeVal(s);
-    const svgId = 'bc_' + s.id;
-    const qrId = 'qr_' + s.id;
+    const svgId = 'bc_' + s.id, qrId = 'qr_' + s.id;
     const card = el('div', { class: 'id-card' },
-      el('div', { class: 'id-head' },
-        U.logo ? el('img', { src: U.logo }) : createPPGLogoSVG(38),
-        el('div', {}, el('h4', {}, U.nama), el('small', {}, 'AYONGAJI • KARTU ID & TRANSAKSI SISWA'))
-      ),
-      el('div', { class: 'id-body' },
-        el('div', { class: 'id-info' },
-          el('b', {}, s.nama),
-          el('span', {}, `NIS: ${s.nis} | Kelas: ${s.kelas || '-'}`),
-          el('span', {}, `Wali: ${s.ortu || '-'}`),
-          el('span', { style: 'font-family:monospace;font-weight:700;color:#1b6b58;margin-top:3px' }, `ID: ${codeVal}`)
-        ),
-        el('div', { id: qrId, style: 'flex:none;background:#fff;padding:4px;border:1px solid #e2e8f0;border-radius:6px' })
-      ),
-      el('div', { class: 'id-codes' },
-        el('svg', { id: svgId }),
-        el('small', { style: 'font-size:10px;color:#555;text-align:right;line-height:1.2' }, 'Scan untuk Absensi,\nPembayaran & Layanan')
-      )
+      el('div', { class: 'id-head' }, U.logo ? el('img', { src: U.logo }) : createPPGLogoSVG(38), el('div', {}, el('h4', {}, U.nama), el('small', {}, 'KARTU ID SISWA'))),
+      el('div', { class: 'id-body' }, el('div', { class: 'id-info' }, el('b', {}, s.nama), el('span', {}, `NIS: ${s.nis} | Kelas: ${s.kelas || '-'}`), el('span', { style: 'font-family:monospace;font-weight:700;color:#1b6b58' }, codeVal)), el('div', { id: qrId })),
+      el('div', { class: 'id-codes' }, el('svg', { id: svgId }))
     );
     setTimeout(() => {
       try {
-        if (window.JsBarcode && document.getElementById(svgId)) {
-          JsBarcode('#' + svgId, codeVal, { format: 'CODE128', width: 1.5, height: 38, displayValue: true, fontSize: 11, margin: 2 });
-        }
+        if (window.JsBarcode && document.getElementById(svgId)) JsBarcode('#' + svgId, codeVal, { format: 'CODE128', width: 1.5, height: 38, displayValue: true, fontSize: 11, margin: 2 });
         const qrEl = document.getElementById(qrId);
-        if (window.QRCode && qrEl && !qrEl.hasChildNodes()) {
-          new QRCode(qrEl, { text: codeVal, width: 58, height: 58, correctLevel: QRCode.CorrectLevel.M });
-        }
+        if (window.QRCode && qrEl && !qrEl.hasChildNodes()) new QRCode(qrEl, { text: codeVal, width: 56, height: 56 });
       } catch (e) {}
     }, 30);
     return card;
   }));
-
-  return [
-    el('p', { class: 'sub noprint' }, 'Setiap siswa memiliki Kartu ID Barcode & QR unik berdasarkan kode lembaga + NIS. Gunakan untuk scan absensi harian, pembayaran SPP, dan transaksi sekolah.'),
-    el('div', { class: 'noprint', style: 'display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px' },
-      pickKls,
-      el('button', { class: 'btn', onclick: () => window.print() }, '🖨️ Cetak Kartu ID Barcode')
-    ),
-    sisList.length ? grid : el('div', { class: 'empty' }, 'Tidak ada data siswa aktif untuk dicetak kartunya.')
-  ];
+  return [el('div', { class: 'noprint', style: 'display:flex;gap:10px;margin-bottom:16px' }, pickKls, el('button', { class: 'btn', onclick: () => window.print() }, '🖨️ Cetak Kartu ID')), sisList.length ? grid : el('div', { class: 'empty' }, 'Belum ada siswa.')];
 }
 
-// ============================================================
-// SCANNER ID BARCODE SISWA
-// ============================================================
 function scanidView() {
-  const inpScan = el('input', {
-    id: 'inpScanBarcode',
-    placeholder: 'Arahkan scanner barcode USB ke sini atau ketik ID/NIS siswa lalu tekan Enter...',
-    style: 'max-width:440px;margin:0 auto;text-align:center;font-weight:700;font-size:15px',
-    onkeydown: e => { if (e.key === 'Enter') { processScannedCode(inpScan.value); inpScan.value = ''; } }
-  });
-
-  const processScannedCode = (raw) => {
+  const inpScan = el('input', { placeholder: 'Ketik NIS/ID atau arahkan scanner barcode lalu Enter...', style: 'max-width:420px;margin:0 auto;text-align:center;font-weight:700', onkeydown: e => { if (e.key === 'Enter') { proc(inpScan.value); inpScan.value = ''; } } });
+  const proc = raw => {
     const clean = String(raw || '').trim().toUpperCase();
-    if (!clean) return;
     const nisPart = clean.includes('-') ? clean.split('-').pop() : clean;
-    const sis = A('siswa').find(s => String(s.nis).trim().toUpperCase() === nisPart || getBarcodeVal(s) === clean);
-    if (!sis) {
-      toast('❌ ID Barcode tidak dikenali di lembaga ini: ' + clean);
-      return;
-    }
-
-    lastScannedInfo = { sis, waktu: nowTime(), mode: scanMode };
-    const uId = getUnitObj().id;
-    const td = today();
-
-    if (scanMode === 'absen') {
-      const recId = `${uId}_${td}_${sis.nis}`;
-      put('presensi', recId, { unitId: uId, tgl: td, siswa: sis.nis, st: 'Hadir', ket: `Scan ID Barcode (${nowTime()} WIB)` });
-      toast(`✅ ABSEN HADIR: ${sis.nama} (${sis.kelas})`);
-    } else {
-      render();
-      openQuickBayarBarcode(sis);
-    }
+    const sis = A('siswa').find(s => String(s.nis).toUpperCase() === nisPart || getBarcodeVal(s) === clean);
+    if (!sis) { toast('ID tidak ditemukan: ' + clean); return; }
+    put('presensi', `${getUnitObj().id}_${today()}_${sis.nis}`, { unitId: getUnitObj().id, tgl: today(), siswa: sis.nis, st: 'Hadir', ket: `Scan Barcode (${nowTime()})` });
+    toast(`✅ Hadir: ${sis.nama}`);
   };
-
-  const openQuickBayarBarcode = (sis) => {
-    const inpJenis = el('select', {}, ['SPP', 'Uang Gedung', 'Daftar Ulang', 'Seragam', 'Buku', 'Kegiatan', 'Lainnya'].map(o => el('option', { value: o }, o)));
-    const inpTag = el('input', { type: 'number', value: 150000 });
-    const inpByr = el('input', { type: 'number', value: 150000 });
-    $('#box').replaceChildren(
-      el('h3', { style: 'margin:0 0 8px;color:var(--pri)' }, '💳 Transaksi Pembayaran via ID Barcode'),
-      el('div', { class: 'note' }, el('b', {}, sis.nama), ` • NIS: ${sis.nis} • Kelas: ${sis.kelas}`),
-      el('div', { class: 'fg' },
-        el('div', { class: 'w' }, el('label', {}, 'Jenis Pembayaran'), inpJenis),
-        el('div', {}, el('label', {}, 'Nominal Tagihan (Rp)'), inpTag),
-        el('div', {}, el('label', {}, 'Nominal Dibayar (Rp)'), inpByr)
-      ),
-      el('div', { style: 'display:flex;gap:8px;margin-top:16px;justify-content:flex-end' },
-        el('button', { class: 'btn o', onclick: closeM }, 'Batal'),
-        el('button', {
-          class: 'btn',
-          onclick: () => {
-            put('bayar', uid(), { tgl: today(), siswa: sis.nis, jenis: inpJenis.value, tag: num(inpTag.value), byr: num(inpByr.value), met: 'Scan Barcode' });
-            closeM();
-            toast(`✅ Pembayaran ${inpJenis.value} atas nama ${sis.nama} tercatat!`);
-          }
-        }, '💾 Simpan Pembayaran')
-      )
-    );
-    $('#modal').style.display = 'flex';
-  };
-
-  const startBarcodeCam = async () => {
-    try {
-      scanCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
-      render();
-      const vid = $('#scanVidEl');
-      if (vid) vid.srcObject = scanCamStream;
-      if ('BarcodeDetector' in window) {
-        const detector = new BarcodeDetector({ formats: ['code_128', 'qr_code', 'ean_13'] });
-        scanTimer = setInterval(async () => {
-          if (!vid || vid.readyState < 2) return;
-          try {
-            const codes = await detector.detect(vid);
-            if (codes.length && codes[0].rawValue) {
-              stopScanCam();
-              processScannedCode(codes[0].rawValue);
-            }
-          } catch (e) {}
-        }, 500);
-      } else {
-        toast('Kamera aktif. Jika browser belum mendukung auto-detect, gunakan scanner USB atau ketik NIS di kolom di bawah.');
-      }
-    } catch (e) { toast('Tidak dapat mengakses kamera perangkat.'); }
-  };
-
-  const recentScanPres = A('presensi').filter(p => p.tgl === today() && String(p.ket || '').includes('Barcode')).sort((a, b) => (b._t || 0) - (a._t || 0));
-
-  return [
-    el('p', { class: 'sub' }, 'Pindai Kartu ID Barcode/QR siswa menggunakan kamera HP/laptop atau alat scanner barcode USB untuk mencatat kehadiran maupun transaksi pembayaran secara instan.'),
-    el('div', { class: 'scan-box' },
-      el('div', { style: 'display:flex;gap:8px;justify-content:center;margin-bottom:14px;flex-wrap:wrap' },
-        el('button', { class: 'btn ' + (scanMode === 'absen' ? '' : 'o'), onclick: () => { scanMode = 'absen'; render(); } }, '✅ Mode 1: Scan Absensi Harian'),
-        el('button', { class: 'btn ' + (scanMode === 'bayar' ? '' : 'o'), onclick: () => { scanMode = 'bayar'; render(); } }, '💳 Mode 2: Scan Pembayaran SPP')
-      ),
-      el('div', { style: 'margin-bottom:12px' }, inpScan),
-      el('div', { style: 'display:flex;gap:8px;justify-content:center;flex-wrap:wrap' },
-        !scanCamStream
-          ? el('button', { class: 'btn', onclick: startBarcodeCam }, '📷 Aktifkan Kamera Scanner')
-          : el('button', { class: 'btn d', onclick: () => { stopScanCam(); render(); } }, '⏹️ Matikan Kamera'),
-        el('button', { class: 'btn o', onclick: () => processScannedCode(inpScan.value) }, 'Proses ID')
-      ),
-      scanCamStream ? el('video', { id: 'scanVidEl', class: 'scan-vid', autoplay: true, playsinline: true }) : null,
-      lastScannedInfo ? el('div', { class: 'note', style: 'max-width:440px;margin:14px auto 0;text-align:left' },
-        el('b', {}, '🎯 Hasil Scan Terakhir: '), `${lastScannedInfo.sis.nama} (${lastScannedInfo.sis.kelas}) — Pukul ${lastScannedInfo.waktu} WIB`
-      ) : null
-    ),
-    el('h3', { style: 'margin:16px 0 8px' }, '📋 Daftar Siswa yang Sudah Scan Barcode Hari Ini'),
-    el('div', { class: 'tw' }, recentScanPres.length ? el('table', {},
-      el('thead', {}, el('tr', {}, ['NIS', 'Nama Siswa', 'Kelas', 'Status', 'Waktu & Metode'].map(h => el('th', {}, h)))),
-      el('tbody', {}, recentScanPres.map(p => {
-        const s = A('siswa').find(x => x.nis === p.siswa) || { nama: p.siswa, kelas: '-' };
-        return el('tr', {}, el('td', {}, p.siswa), el('td', {}, s.nama), el('td', {}, s.kelas), el('td', {}, el('span', { class: 'badge ok' }, p.st)), el('td', {}, p.ket));
-      }))
-    ) : el('div', { class: 'empty' }, 'Belum ada siswa yang melakukan scan kartu ID hari ini.'))
-  ];
+  return [el('div', { class: 'scan-box' }, inpScan, el('div', { style: 'margin-top:10px' }, el('button', { class: 'btn', onclick: () => proc(inpScan.value) }, 'Proses Scan ID')))];
 }
 
-// ============================================================
-// KONTROL TARGET MATERI PER SISWA (EDITABLE & EVALUASI %)
-// ============================================================
 let tmKelasFilter = '';
 function targetMateriView() {
   const U = getUnitCfg();
   const ks = A('kelas').map(k => k.nama);
   if (!tmKelasFilter && ks.length) tmKelasFilter = ks[0];
-  const uId = getUnitObj().id;
-
-  const pickKls = el('select', {
-    style: 'max-width:210px',
-    onchange: e => { tmKelasFilter = e.target.value; render(); }
-  }, ks.map(k => el('option', { value: k }, 'Kelas / Rombel: ' + k)));
+  const pickKls = el('select', { style: 'max-width:210px', onchange: e => { tmKelasFilter = e.target.value; render(true); } }, ks.map(k => el('option', { value: k }, 'Kelas: ' + k)));
   pickKls.value = tmKelasFilter;
-
   const materiList = A('target_materi').filter(m => !tmKelasFilter || m.kelas === tmKelasFilter);
-  const siswaList = A('siswa').filter(s => s.status === 'Aktif' && (!tmKelasFilter || s.kelas === tmKelasFilter)).sort((a, b) => a.nama.localeCompare(b.nama));
-  const capaiAll = A('capaian_siswa');
-
-  const isTuntas = (nis, targetId) => {
-    const rec = capaiAll.find(c => c.nis === nis && c.targetId === targetId);
-    return !!(rec && rec.tuntas);
-  };
-
-  const toggleCapaian = (nis, targetId) => {
-    const id = `${uId}_${nis}_${targetId}`;
-    const cur = isTuntas(nis, targetId);
-    put('capaian_siswa', id, { unitId: uId, nis, targetId, tuntas: !cur, tgl: today() });
-  };
-
-  const openModalMateri = (item) => {
-    const F = [
-      ['kelas', 'Kelas / Rombel', 'r', 'kelas'],
-      ['mapel', 'Mata Pelajaran / Bidang', 't'],
-      ['judul', 'Judul Target Materi / Kompetensi', 't'],
-      ['ket', 'Indikator Ketercapaian', 'x']
-    ];
-    form(F, item || { kelas: tmKelasFilter }, d => {
-      put('target_materi', item ? item.id : uid(), d);
-    }, item ? '✏️ Edit Target Materi' : '+ Tambah Target Materi Baru');
-  };
-
-  const openModalEditTargetPct = () => {
-    const inpPct = el('input', { type: 'number', value: U.targetMateriPct, min: 1, max: 100 });
-    $('#box').replaceChildren(
-      el('h3', { style: 'margin:0 0 8px;color:var(--pri)' }, '🎯 Atur Standar Target Pencapaian Materi (%)'),
-      el('p', { class: 'sub' }, `Ubah persentase minimal pencapaian materi siswa untuk lembaga ${U.nama} (Editable kapan saja).`),
-      el('label', { style: 'font-size:12px;font-weight:600;color:var(--mut)' }, 'Target Minimal Pencapaian Siswa (%)'),
-      inpPct,
-      el('div', { style: 'display:flex;gap:8px;margin-top:16px;justify-content:flex-end' },
-        el('button', { class: 'btn o', onclick: closeM }, 'Batal'),
-        el('button', {
-          class: 'btn',
-          onclick: () => {
-            putUnitCfg({ targetMateriPct: Math.min(100, Math.max(1, num(inpPct.value))) });
-            closeM();
-          }
-        }, '💾 Simpan Target Persentase')
-      )
-    );
-    $('#modal').style.display = 'flex';
-  };
-
-  const bar = (pct, target) => {
-    const cls = pct >= target ? '' : (pct >= target - 15 ? 'warn' : 'dan');
-    return el('div', {},
-      el('div', { class: 'prog-bg' }, el('div', { class: 'prog-fill ' + cls, style: `width:${Math.min(100, Math.max(0, pct)).toFixed(0)}%` })),
-      el('b', {}, pct.toFixed(1) + '%')
-    );
-  };
-
-  const siswaEvaluasi = siswaList.map(s => {
-    const tot = materiList.length;
-    const done = materiList.filter(m => isTuntas(s.nis, m.id)).length;
-    const pct = tot ? (done / tot) * 100 : 0;
-    return { s, tot, done, pct, ok: tot > 0 && pct >= U.targetMateriPct };
-  });
-
-  const rataCapaianKelas = siswaEvaluasi.length
-    ? siswaEvaluasi.reduce((a, b) => a + b.pct, 0) / siswaEvaluasi.length
-    : 0;
-
+  const siswaList = A('siswa').filter(s => s.status === 'Aktif' && (!tmKelasFilter || s.kelas === tmKelasFilter));
+  const isTuntas = (nis, targetId) => A('capaian_siswa').some(c => c.nis === nis && c.targetId === targetId && c.tuntas);
   return [
-    el('p', { class: 'sub' }, `Kontrol pencapaian target materi setiap siswa secara real-time. Centang kotak materi yang telah dikuasai anak; persentase evaluasi akan dihitung otomatis terhadap target lembaga (${U.targetMateriPct}%).`),
-    el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center' },
+    el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px' },
       pickKls,
-      canW ? el('button', { class: 'btn', onclick: () => openModalMateri(null) }, '+ Tambah Target Materi') : null,
-      canW ? el('button', { class: 'btn o', onclick: openModalEditTargetPct }, `⚙️ Edit Standar Target (${U.targetMateriPct}%)`) : null,
-      el('button', { class: 'btn o', onclick: () => window.print() }, '🖨️ Cetak Evaluasi Materi')
+      canW ? el('button', { class: 'btn', onclick: () => form([['kelas', 'Kelas', 'r', 'kelas'], ['mapel', 'Mapel', 't'], ['judul', 'Judul Materi', 't'], ['ket', 'Indikator', 'x']], { kelas: tmKelasFilter }, d => put('target_materi', uid(), d), '+ Tambah Target Materi') }, '+ Tambah Target Materi') : null
     ),
-    el('div', { class: 'cards' },
-      el('div', { class: 'card' }, el('b', {}, materiList.length), el('span', {}, 'Total Target Materi Kelas')),
-      el('div', { class: 'card' }, el('b', {}, U.targetMateriPct + '%'), el('span', {}, 'Standar Target (Editable)')),
-      el('div', { class: 'card' }, el('b', {}, rataCapaianKelas.toFixed(1) + '%'), el('span', {}, 'Rata-rata Capaian Siswa')),
-      el('div', { class: 'card' }, el('b', {}, `${siswaEvaluasi.filter(x => x.ok).length} / ${siswaEvaluasi.length}`), el('span', {}, 'Siswa Mencapai Target'))
-    ),
-
-    el('h3', { style: 'margin:12px 0 8px' }, '📋 Daftar Target Materi Aktif (Dapat Diedit)'),
-    el('div', { class: 'tw' }, materiList.length ? el('table', {},
-      el('thead', {}, el('tr', {}, ['Mapel / Bidang', 'Judul Target Materi', 'Indikator', canW ? 'Aksi' : null].filter(Boolean).map(h => el('th', {}, h)))),
-      el('tbody', {}, materiList.map(m => el('tr', {},
-        el('td', {}, el('span', { class: 'badge' }, m.mapel || '-')),
-        el('td', {}, el('b', {}, m.judul)),
-        el('td', {}, m.ket || '-'),
-        canW ? el('td', {},
-          el('button', { class: 'btn o s', onclick: () => openModalMateri(m) }, 'Edit'), ' ',
-          el('button', { class: 'btn d s', onclick: () => del('target_materi', m.id) }, 'Hapus')
-        ) : null
-      )))
-    ) : el('div', { class: 'empty' }, 'Belum ada target materi untuk kelas ini. Klik "+ Tambah Target Materi".')),
-
-    el('h3', { style: 'margin:18px 0 8px' }, '✅ Matriks Kontrol & Evaluasi Persentase Pencapaian Per Siswa'),
-    el('div', { class: 'tw' }, (siswaEvaluasi.length && materiList.length) ? el('table', {},
-      el('thead', {}, el('tr', {},
-        el('th', {}, 'Nama Siswa'),
-        ...materiList.map((m, idx) => el('th', { title: m.judul }, `M${idx + 1}: ${m.judul.slice(0, 18)}${m.judul.length > 18 ? '...' : ''}`)),
-        el('th', {}, 'Capaian (%)'),
-        el('th', {}, 'Status Evaluasi')
-      )),
-      el('tbody', {}, siswaEvaluasi.map(x => el('tr', {},
-        el('td', {}, el('b', {}, x.s.nama), el('small', { style: 'display:block;color:var(--mut)' }, `Tuntas ${x.done}/${x.tot} materi`)),
-        ...materiList.map(m => {
-          const ok = isTuntas(x.s.nis, m.id);
-          return el('td', { style: 'text-align:center' },
-            el('button', {
-              class: 'chk-pill' + (ok ? ' on-Hadir' : ''),
-              style: 'padding:4px 9px',
-              disabled: !canW,
-              onclick: () => toggleCapaian(x.s.nis, m.id)
-            }, ok ? '☑ Tuntas' : '☐ Belum')
-          );
-        }),
-        el('td', {}, bar(x.pct, U.targetMateriPct)),
-        el('td', {}, x.ok
-          ? el('span', { class: 'badge ok' }, `✅ Tercapai (≥${U.targetMateriPct}%)`)
-          : el('span', { class: 'badge warn' }, `⚠️ Perlu Bimbingan`))
-      )))
-    ) : el('div', { class: 'empty' }, 'Pastikan data Siswa dan Target Materi di kelas ini sudah terisi.'))
+    el('div', { class: 'tw' }, (siswaList.length && materiList.length) ? el('table', {},
+      el('thead', {}, el('tr', {}, el('th', {}, 'Siswa'), ...materiList.map(m => el('th', {}, m.judul)), el('th', {}, 'Capaian'))),
+      el('tbody', {}, siswaList.map(s => {
+        const done = materiList.filter(m => isTuntas(s.nis, m.id)).length;
+        const pct = materiList.length ? (done / materiList.length) * 100 : 0;
+        return el('tr', {},
+          el('td', {}, el('b', {}, s.nama)),
+          ...materiList.map(m => {
+            const ok = isTuntas(s.nis, m.id);
+            return el('td', {}, el('button', { class: 'chk-pill' + (ok ? ' on-Hadir' : ''), onclick: () => put('capaian_siswa', `${getUnitObj().id}_${s.nis}_${m.id}`, { unitId: getUnitObj().id, nis: s.nis, targetId: m.id, tuntas: !ok, tgl: today() }) }, ok ? '☑ Tuntas' : '☐ Belum'));
+          }),
+          el('td', {}, el('b', {}, pct.toFixed(0) + '%'))
+        );
+      }))
+    ) : el('div', { class: 'empty' }, 'Pastikan data Siswa dan Target Materi kelas ini terisi.'))
   ];
 }
 
-// ============================================================
-// EVALUASI KETUNTASAN NILAI & KEHADIRAN
-// ============================================================
 function evalCapaiView() {
   const U = getUnitCfg();
-  const kkmDef = U.kkm;
-  const tgtTuntasDef = U.targetTuntas;
-  const tgtHadirDef = U.targetHadir;
-  const aktifSiswa = A('siswa').filter(s => s.status === 'Aktif');
   const nilaiSmt = A('nilai').filter(n => !U.smt || n.smt === U.smt);
-  const presAll = A('presensi');
-
-  const mapelNames = [...new Set([...A('mapel').map(m => m.nama), ...nilaiSmt.map(n => n.mapel)])].filter(Boolean);
-  const mapelStats = mapelNames.map(nama => {
-    const meta = A('mapel').find(m => m.nama === nama) || {};
-    const kkm = num(meta.kkm) || kkmDef;
-    const target = num(meta.targetTuntas) || tgtTuntasDef;
-    const rows = nilaiSmt.filter(n => n.mapel === nama);
-    const jml = rows.length;
-    const avg = jml ? rows.reduce((a, b) => a + num(b.nilai), 0) / jml : 0;
-    const tuntas = rows.filter(n => num(n.nilai) >= kkm).length;
-    const capaianPct = jml ? (tuntas / jml) * 100 : 0;
-    return { nama, guru: meta.guru || '-', kkm, target, jml, avg, tuntas, capaianPct, ok: jml > 0 && capaianPct >= target };
-  });
-
-  const kelasNames = [...new Set([...A('kelas').map(k => k.nama), ...aktifSiswa.map(s => s.kelas)])].filter(Boolean);
-  const kelasStats = kelasNames.map(kls => {
-    const meta = A('kelas').find(k => k.nama === kls) || {};
-    const sisKls = aktifSiswa.filter(s => s.kelas === kls);
-    const nisSet = new Set(sisKls.map(s => s.nis));
-    const pr = presAll.filter(p => nisSet.has(p.siswa));
-    const h = pr.filter(p => p.st === 'Hadir').length;
-    const s = pr.filter(p => p.st === 'Sakit').length;
-    const i = pr.filter(p => p.st === 'Izin').length;
-    const a = pr.filter(p => p.st === 'Alpa').length;
-    const tot = pr.length;
-    const hadirPct = tot ? (h / tot) * 100 : 0;
-    return { kls, wali: meta.wali || '-', jmlSiswa: sisKls.length, h, s, i, a, tot, hadirPct, ok: tot > 0 && hadirPct >= tgtHadirDef };
-  });
-
-  const totTuntasAll = nilaiSmt.length ? (nilaiSmt.filter(n => num(n.nilai) >= kkmDef).length / nilaiSmt.length) * 100 : 0;
-  const totHadirAll = presAll.length ? (presAll.filter(p => p.st === 'Hadir').length / presAll.length) * 100 : 0;
-
-  const bar = (pct, target) => {
-    const cls = pct >= target ? '' : (pct >= target - 10 ? 'warn' : 'dan');
-    return el('div', {},
-      el('div', { class: 'prog-bg' }, el('div', { class: 'prog-fill ' + cls, style: `width:${Math.min(100, Math.max(0, pct)).toFixed(0)}%` })),
-      el('b', {}, pct.toFixed(1) + '%')
-    );
-  };
-
-  return [
-    el('p', { class: 'sub' }, `Evaluasi ketercapaian ketuntasan nilai (Target: ${tgtTuntasDef}%) dan kehadiran siswa (Target: ${tgtHadirDef}%) pada ${U.nama}.`),
-    el('div', { class: 'cards' },
-      el('div', { class: 'card' }, el('b', {}, totTuntasAll.toFixed(1) + '%'), el('span', {}, `Ketuntasan Nilai (Target ${tgtTuntasDef}%)`)),
-      el('div', { class: 'card' }, el('b', {}, `${mapelStats.filter(m => m.ok).length} / ${mapelStats.length}`), el('span', {}, 'Mapel Mencapai Target')),
-      el('div', { class: 'card' }, el('b', {}, totHadirAll.toFixed(1) + '%'), el('span', {}, `Kehadiran Siswa (Target ${tgtHadirDef}%)`)),
-      el('div', { class: 'card' }, el('b', {}, `${kelasStats.filter(k => k.ok).length} / ${kelasStats.length}`), el('span', {}, 'Kelas Mencapai Target Hadir'))
-    ),
-    el('h3', { style: 'margin:10px 0 8px' }, '📚 1. Ketuntasan Nilai per Mata Pelajaran'),
-    el('div', { class: 'tw' }, mapelStats.length ? el('table', {},
-      el('thead', {}, el('tr', {}, ['Mata Pelajaran', 'Guru', 'KKM', 'Rata-rata', 'Tuntas', 'Target', 'Realisasi', 'Status'].map(h => el('th', {}, h)))),
-      el('tbody', {}, mapelStats.map(m => el('tr', {},
-        el('td', {}, el('b', {}, m.nama)), el('td', {}, m.guru), el('td', { class: 'n' }, m.kkm),
-        el('td', { class: 'n' }, m.jml ? m.avg.toFixed(1) : '-'), el('td', { class: 'n' }, `${m.tuntas}/${m.jml}`),
-        el('td', { class: 'n' }, m.target + '%'), el('td', {}, m.jml ? bar(m.capaianPct, m.target) : '-'),
-        el('td', {}, !m.jml ? el('span', { class: 'badge' }, 'Kosong') : (m.ok ? el('span', { class: 'badge ok' }, '✅ Tercapai') : el('span', { class: 'badge warn' }, '⚠️ Di Bawah Target')))
-      )))
-    ) : el('div', { class: 'empty' }, 'Belum ada data nilai.')),
-    el('h3', { style: 'margin:18px 0 8px' }, '✅ 2. Tingkat Kehadiran Siswa per Kelas'),
-    el('div', { class: 'tw' }, kelasStats.length ? el('table', {},
-      el('thead', {}, el('tr', {}, ['Kelas', 'Wali Kelas', 'Siswa', 'H', 'S', 'I', 'A', 'Target', 'Kehadiran', 'Status'].map(h => el('th', {}, h)))),
-      el('tbody', {}, kelasStats.map(k => el('tr', {},
-        el('td', {}, el('b', {}, k.kls)), el('td', {}, k.wali), el('td', { class: 'n' }, k.jmlSiswa),
-        el('td', { class: 'n' }, k.h), el('td', { class: 'n' }, k.s), el('td', { class: 'n' }, k.i), el('td', { class: 'n' }, k.a),
-        el('td', { class: 'n' }, tgtHadirDef + '%'), el('td', {}, k.tot ? bar(k.hadirPct, tgtHadirDef) : '-'),
-        el('td', {}, !k.tot ? el('span', { class: 'badge' }, 'Kosong') : (k.ok ? el('span', { class: 'badge ok' }, '✅ Tercapai') : el('span', { class: 'badge dan' }, '🚨 Perlu Pembinaan')))
-      )))
-    ) : el('div', { class: 'empty' }, 'Belum ada data absensi.'))
-  ];
+  const totTuntas = nilaiSmt.length ? (nilaiSmt.filter(n => num(n.nilai) >= U.kkm).length / nilaiSmt.length) * 100 : 0;
+  return [el('div', { class: 'cards' }, el('div', { class: 'card' }, el('b', {}, totTuntas.toFixed(1) + '%'), el('span', {}, `Ketuntasan Nilai (KKM ${U.kkm})`)))];
 }
 
 function aduanView() {
   const U = getUnitCfg();
-  const role = ROLE();
-  const isStaff = ['superadmin', 'admin', 'kepsek', 'guru', 'tendik'].includes(role);
-
-  const openFormAduan = () => {
-    const F = [
-      ['kategori', 'Kategori Laporan', 's', ['Izin / Kesehatan Siswa', 'Konsultasi Akademik', 'Sarana & Prasarana', 'Keamanan & Ketertiban', 'Saran & Masukan', 'Pengaduan Rahasia']],
-      ['judul', 'Judul Singkat Laporan', 't'],
-      ['hp', 'No. WhatsApp Anda (Untuk Balasan)', 't'],
-      ['anonim', 'Sembunyikan Nama (Anonim)?', 's', ['Tidak', 'Ya']],
-      ['isi', 'Detail Laporan / Aduan', 'x']
-    ];
-    form(F, { anonim: 'Tidak' }, d => {
-      if (!d.judul || !d.isi) { toast('Judul dan detail laporan wajib diisi.'); return; }
-      const item = {
-        tgl: today(), pengirim: d.anonim === 'Ya' ? 'Pelapor Anonim' : SESSION.nama,
-        peran: JABATAN(), hp: d.hp || '', kategori: d.kategori || 'Umum',
-        judul: d.judul, isi: d.isi, anonim: d.anonim, status: 'Menunggu', tanggapan: ''
-      };
-      put('aduan', uid(), item);
-      sendToWA(U.waAdmin, `*LAPORAN / ADUAN AYONGAJI*\n*Lembaga:* ${U.nama}\n*Tanggal:* ${disp(['', '', 'd'], item.tgl)}\n*Pelapor:* ${item.pengirim} (${item.peran})\n*Kategori:* ${item.kategori}\n*Perihal:* ${item.judul}\n*Isi:*\n${item.isi}`);
-    }, '📝 Buat Laporan / Aduan Baru');
-  };
-
-  const balasAduan = (item) => {
-    const inpSt = el('select', {}, ['Menunggu', 'Diproses', 'Selesai'].map(o => el('option', { value: o }, o)));
-    inpSt.value = item.status || 'Diproses';
-    const inpTgp = el('textarea', { rows: 3, placeholder: 'Tulis tanggapan resmi lembaga...' });
-    inpTgp.value = item.tanggapan || '';
-
-    $('#box').replaceChildren(
-      el('h3', { style: 'margin:0 0 10px;color:var(--pri)' }, 'Tindak Lanjut Laporan'),
-      el('div', { class: 'note' }, el('b', {}, item.judul), el('div', {}, item.isi)),
-      el('div', { style: 'margin-bottom:10px' }, el('label', { style: 'font-size:12px;font-weight:600;color:var(--mut)' }, 'Status Penanganan'), inpSt),
-      el('div', { style: 'margin-bottom:14px' }, el('label', { style: 'font-size:12px;font-weight:600;color:var(--mut)' }, 'Tanggapan / Jawaban'), inpTgp),
-      el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end' },
-        el('button', { class: 'btn o', onclick: closeM }, 'Batal'),
-        el('button', { class: 'btn', onclick: () => { put('aduan', item.id, { ...item, status: inpSt.value, tanggapan: inpTgp.value }); closeM(); } }, '💾 Simpan Status'),
-        item.hp ? el('button', {
-          class: 'btn wa',
-          onclick: () => {
-            put('aduan', item.id, { ...item, status: inpSt.value, tanggapan: inpTgp.value });
-            closeM();
-            sendToWA(item.hp, `*TANGGAPAN LAPORAN - ${U.nama}*\nHalo ${item.pengirim},\nTerkait laporan: *"${item.judul}"*\nStatus: *${inpSt.value}*\n\n*Tanggapan:*\n${inpTgp.value}`);
-          }
-        }, '📲 Simpan & Balas via WA') : null
-      )
-    );
-    $('#modal').style.display = 'flex';
-  };
-
-  const list = A('aduan').filter(x => isStaff || x.pengirim === SESSION.nama || x.anonim === 'Ya').sort((a, b) => (b._t || 0) - (a._t || 0));
-
+  const list = A('aduan').sort((a, b) => (b._t || 0) - (a._t || 0));
   return [
-    el('p', { class: 'sub' }, `Saluran komunikasi dan aduan resmi ${U.nama} yang terhubung langsung ke WhatsApp layanan.`),
-    el('div', { style: 'display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px' },
-      el('button', { class: 'btn', onclick: openFormAduan }, '📝 Tulis Laporan & Kirim ke WA'),
-      el('button', { class: 'btn wa', onclick: () => sendToWA(U.waAdmin, `Assalamualaikum Admin ${U.nama}, saya ${SESSION.nama} (${JABATAN()}) ingin berkonsultasi...`) }, '💬 Chat Langsung Admin WA')
-    ),
-    list.length ? list.map(item => el('div', { class: 'paper' },
-      el('div', { style: 'display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap' },
-        el('div', {},
-          el('span', { class: 'badge', style: 'margin-right:6px' }, item.kategori),
-          el('span', { class: 'badge ' + (item.status === 'Selesai' ? 'ok' : 'warn') }, item.status),
-          el('h3', { style: 'margin:8px 0 4px' }, item.judul),
-          el('small', { style: 'color:var(--mut)' }, `Oleh: ${item.pengirim} (${item.peran}) • Tanggal: ${disp(['', '', 'd'], item.tgl)}`)
-        ),
-        el('div', { style: 'display:flex;gap:6px' },
-          isStaff ? el('button', { class: 'btn o s', onclick: () => balasAduan(item) }, '✍️ Tindak Lanjut') : null,
-          el('button', { class: 'btn wa s', onclick: () => sendToWA(isStaff && item.hp ? item.hp : U.waAdmin, `*TINDAK LANJUT (${U.nama})*\nPerihal: ${item.judul}\nStatus: ${item.status}\nIsi: ${item.isi}`) }, '📲 WA')
-        )
-      ),
-      el('p', { style: 'margin:10px 0 0;white-space:pre-line' }, item.isi),
-      item.tanggapan ? el('div', { class: 'note', style: 'margin-top:12px;margin-bottom:0' }, el('b', {}, 'Tanggapan Lembaga: '), item.tanggapan) : null
-    )) : el('div', { class: 'empty' }, 'Belum ada riwayat laporan atau aduan di lembaga ini.')
+    el('div', { style: 'margin-bottom:14px' }, el('button', { class: 'btn', onclick: () => form([['kategori', 'Kategori', 's', ['Izin Siswa', 'Akademik', 'Sarpras', 'Saran']], ['judul', 'Judul', 't'], ['hp', 'No. WA', 't'], ['isi', 'Isi Laporan', 'x']], {}, d => { put('aduan', uid(), { tgl: today(), pengirim: SESSION.nama, peran: JABATAN(), status: 'Menunggu', ...d }); sendToWA(U.waAdmin, `*LAPORAN AYONGAJI*\n${d.judul}\n${d.isi}`); }, '📝 Buat Laporan') }, '📝 Tulis Laporan & Kirim WA')),
+    list.length ? list.map(x => el('div', { class: 'paper' }, el('b', {}, x.judul), el('p', {}, x.isi))) : el('div', { class: 'empty' }, 'Belum ada laporan.')
   ];
 }
 
-// ============================================================
-// TAMPILAN PEMBUKA KHUSUS (LOGO PPG 29 KARAKTER LUHUR) + LOGIN/PENDAFTARAN
-// ============================================================
 function login() {
   $('#nav').replaceChildren();
-
-  // TAHAP 1: TAMPILAN KHUSUS LOGO PPG "29 KARAKTER LUHUR" SEBELUM MASUK APLIKASI
   if (!splashPassed) {
-    const logoBtn = el('button', {
-      type: 'button',
-      class: 'splash-logo-btn',
-      title: 'Klik Logo untuk Masuk & Pendaftaran AyoNgaji',
-      onclick: () => { splashPassed = true; render(); }
-    }, createPPGLogoSVG(195));
-
-    $('#main').replaceChildren(
-      el('div', { class: 'lgw' },
-        el('span', { class: 'blob' }), el('span', { class: 'blob b2' }),
-        el('div', { class: 'splash-card' },
-          logoBtn,
-          el('h1', { style: 'font-size:28px;margin:4px 0 2px;color:var(--pri);font-weight:900;letter-spacing:-.01em' }, 'AyoNgaji'),
-          el('div', { class: 'motto-tag', style: 'font-size:15px;margin-bottom:8px' }, '"Dadio Gurune Jagat"'),
-          el('p', { class: 'sub', style: 'margin:6px 0 16px;font-size:13px' }, 'Klik logo di atas untuk masuk ke tampilan awal pendaftaran & sistem informasi lembaga'),
-          el('button', {
-            class: 'btn',
-            style: 'width:100%;padding:12px;font-size:15px',
-            onclick: () => { splashPassed = true; render(); }
-          }, '✨ Ketuk Logo / Masuk Aplikasi →'),
-          getCreditFooter()
-        )
-      )
-    );
+    $('#main').replaceChildren(el('div', { class: 'lgw' }, el('div', { class: 'splash-card' },
+      el('button', { type: 'button', class: 'splash-logo-btn', onclick: () => { splashPassed = true; ANIM = 1; render(false); } }, createPPGLogoSVG(185)),
+      el('h1', { style: 'font-size:28px;margin:4px 0 2px;color:var(--pri);font-weight:900' }, 'AyoNgaji'),
+      el('div', { class: 'motto-tag', style: 'font-size:15px;margin-bottom:12px' }, '"Dadio Gurune Jagat"'),
+      el('button', { class: 'btn', style: 'width:100%;padding:12px;font-size:15px', onclick: () => { splashPassed = true; ANIM = 1; render(false); } }, '✨ Ketuk Logo / Masuk Aplikasi →'),
+      getCreditFooter()
+    )));
     return;
   }
-
-  // TAHAP 2: TAMPILAN AWAL MASUK & PENDAFTARAN APLIKASI (DENGAN LOGO PPG DI ATAS)
-  const inp = el('input', {
-    placeholder: 'Masukkan Kode Akses (Contoh: ADMIN123)', maxlength: 16,
-    style: 'text-align:center;letter-spacing:.15em;text-transform:uppercase;font-weight:600;font-size:15px',
-    onkeydown: e => { if (e.key === 'Enter') doLogin(inp.value); }
-  });
-
-  const doLogin = (rawCode) => {
-    const code = String(rawCode || '').trim().toUpperCase();
-    if (!code) { toast('Silakan masukkan kode akses terlebih dahulu'); return; }
+  const inp = el('input', { placeholder: 'Masukkan Kode Akses (ADMIN123)', style: 'text-align:center;letter-spacing:.15em;text-transform:uppercase;font-weight:600', onkeydown: e => { if (e.key === 'Enter') doLogin(inp.value); } });
+  const doLogin = raw => {
+    const code = String(raw || '').trim().toUpperCase();
     const acc = (D.accounts || []).find(x => String(x.kode || '').trim().toUpperCase() === code);
-    if (!acc) { toast('Kode akses tidak ditemukan. Gunakan tombol Akses Cepat di bawah.'); return; }
-    if (acc.unitId) {
-      const u = getUnits().find(x => x.id === acc.unitId);
-      if (u && u.status === 'Menunggu Persetujuan') {
-        toast('⏳ Akun lembaga ini masih menunggu persetujuan Admin Utama (Mas Tri).');
-        return;
-      }
-    }
+    if (!acc) { toast('Kode akses tidak ditemukan.'); return; }
     setSession(acc);
-    toast(`Selamat datang di AyoNgaji, ${acc.nama} (${acc.jabatan || RL[acc.role]})`);
   };
-
-  const roleCards = LOGIN_CARDS.map(rm => el('div', {
-    class: 'role-card' + (selRoleLogin === rm.id ? ' active' : ''),
-    onclick: () => { selRoleLogin = rm.id; inp.value = rm.code; render(); }
-  }, el('div', { class: 'ico' }, rm.ico), el('div', {}, el('b', {}, rm.title), el('small', {}, rm.desc))));
-
+  const roleCards = LOGIN_CARDS.map(rm => el('div', { class: 'role-card' + (selRoleLogin === rm.id ? ' active' : ''), onclick: () => { selRoleLogin = rm.id; inp.value = rm.code; render(true); } }, el('div', { class: 'ico' }, rm.ico), el('div', {}, el('b', {}, rm.title), el('small', {}, rm.desc))));
   const metaAktif = LOGIN_CARDS.find(x => x.id === selRoleLogin) || LOGIN_CARDS[0];
   inp.value = metaAktif.code;
-
-  // Form Pendaftaran Lembaga / Rombel Baru (Menunggu Persetujuan Admin Utama)
-  const regNama = el('input', { placeholder: 'Contoh: TPQ Al-Barokah / SMP Islam...' });
-  const regJenjang = el('select', {}, ['TPQ/Madin', 'SMP/MTs', 'SD/MI', 'SMA/MA/SMK', 'Pesantren', 'RA/TK', 'Rombel'].map(o => el('option', { value: o }, o)));
-  const regKepala = el('input', { placeholder: 'Nama Kepala / Pembina Lembaga' });
-  const regAlamat = el('input', { placeholder: 'Alamat Lengkap Lembaga' });
-  const regWa = el('input', { placeholder: 'No. WhatsApp Admin (08xxx)' });
-  const regKode = el('input', { placeholder: 'Buat Kode Akses Login (Misal: TPQ_BARU)', style: 'text-transform:uppercase' });
-
-  const submitDaftar = () => {
-    const nama = regNama.value.trim();
-    const kodeLogin = regKode.value.trim().toUpperCase();
-    if (!nama || !kodeLogin) { toast('Nama lembaga dan Kode Akses Login wajib diisi.'); return; }
-    if ((D.accounts || []).some(a => a.kode.toUpperCase() === kodeLogin)) { toast('Kode akses sudah dipakai, gunakan kode lain.'); return; }
-
-    const newUnitId = 'u_' + uid();
-    const kodeUnit = 'ANG' + Math.floor(100 + Math.random() * 900);
-    D.unit = D.unit || [];
-    D.unit.push({
-      id: newUnitId, kode: kodeUnit, nama, jenjang: regJenjang.value,
-      npsn: '-', kepala: regKepala.value.trim(), alamat: regAlamat.value.trim(),
-      kota: '', telp: '', waAdmin: regWa.value.trim(), status: 'Menunggu Persetujuan', _t: Date.now()
-    });
-    S.unitConfigs = S.unitConfigs || {};
-    S.unitConfigs[newUnitId] = {
-      nama, jenjang: regJenjang.value, kepala: regKepala.value.trim(),
-      alamat: regAlamat.value.trim(), waAdmin: regWa.value.trim(),
-      ta: '2026/2027', smt: 'Ganjil', kkm: 75, targetMateriPct: 80, targetTuntas: 85, targetHadir: 95
-    };
-    D.accounts = D.accounts || [];
-    D.accounts.push({
-      id: uid(), nama: 'Admin ' + nama, role: 'admin', unitId: newUnitId,
-      jabatan: 'Admin Lembaga ' + nama, ref: '', kode: kodeLogin, _t: Date.now()
-    });
-    saveStorage();
-    toast('✅ Pendaftaran lembaga berhasil dikirim! Menunggu persetujuan Admin Utama.');
-    authTab = 'login';
-    render();
-  };
-
-  const logoTop = el('div', {
-    class: 'top-ppg-logo',
-    title: 'Klik untuk kembali ke tampilan logo pembuka',
-    onclick: () => { splashPassed = false; render(); }
-  }, createPPGLogoSVG(96));
-
-  $('#main').replaceChildren(
-    el('div', { class: 'lgw' },
-      el('span', { class: 'blob' }), el('span', { class: 'blob b2' }),
-      el('div', { class: 'lgc' },
-        logoTop,
-        el('h1', {}, 'AyoNgaji'),
-        el('div', { class: 'motto-tag' }, '"Dadio Gurune Jagat"'),
-        S.alamatPusat ? el('small', { style: 'display:block;color:var(--mut);margin-bottom:6px' }, S.alamatPusat) : null,
-
-        el('div', { class: 'tab-auth' },
-          el('button', { class: authTab === 'login' ? 'on' : '', onclick: () => { authTab = 'login'; render(); } }, '🔐 Masuk Aplikasi'),
-          el('button', { class: authTab === 'daftar' ? 'on' : '', onclick: () => { authTab = 'daftar'; render(); } }, '📝 Pendaftaran Lembaga Baru')
-        ),
-
-        authTab === 'login' ? [
-          el('div', { class: 'role-grid' }, roleCards),
-          inp,
-          el('button', { class: 'btn', style: 'width:100%;margin-top:12px;padding:11px;font-size:15px', onclick: () => doLogin(inp.value) }, `Masuk sebagai ${metaAktif.title} →`),
-          el('div', { class: 'demo-box' },
-            el('small', { style: 'color:var(--mut);font-weight:600' }, '⚡ Masuk Instan 1-Klik (Uji Coba Semua Level):'),
-            el('div', { class: 'demo-chips' }, QUICK_ROLES.map(qr => el('button', { class: 'btn o s', onclick: () => { selRoleLogin = qr.card; doLogin(qr.code); } }, `${qr.ico} ${qr.label}`)))
-          )
-        ] : [
-          el('div', { class: 'fg', style: 'text-align:left;margin-top:8px' },
-            el('div', { class: 'w' }, el('label', {}, 'Nama Sekolah / Madrasah / Rombel'), regNama),
-            el('div', {}, el('label', {}, 'Jenjang'), regJenjang),
-            el('div', {}, el('label', {}, 'Kepala / Pembina'), regKepala),
-            el('div', { class: 'w' }, el('label', {}, 'Alamat Lengkap'), regAlamat),
-            el('div', {}, el('label', {}, 'No. WhatsApp Admin'), regWa),
-            el('div', {}, el('label', {}, 'Kode Akses Login Lembaga'), regKode)
-          ),
-          el('button', { class: 'btn', style: 'width:100%;margin-top:14px;padding:11px', onclick: submitDaftar }, '📨 Ajukan Pendaftaran Lembaga ke Admin Utama')
-        ],
-
-        getCreditFooter()
-      )
-    )
-  );
+  $('#main').replaceChildren(el('div', { class: 'lgw' }, el('div', { class: 'lgc' },
+    el('div', { class: 'top-ppg-logo', onclick: () => { splashPassed = false; render(false); } }, createPPGLogoSVG(90)),
+    el('h1', {}, 'AyoNgaji'),
+    el('div', { class: 'motto-tag' }, '"Dadio Gurune Jagat"'),
+    el('div', { class: 'role-grid' }, roleCards),
+    inp,
+    el('button', { class: 'btn', style: 'width:100%;margin-top:12px;padding:11px', onclick: () => doLogin(inp.value) }, `Masuk sebagai ${metaAktif.title} →`),
+    el('div', { class: 'demo-box' }, el('div', { class: 'demo-chips' }, QUICK_ROLES.map(qr => el('button', { class: 'btn o s', onclick: () => { selRoleLogin = qr.card; doLogin(qr.code); } }, `${qr.ico} ${qr.label}`)))),
+    getCreditFooter()
+  )));
 }
 
 function dash() {
@@ -1745,284 +1197,69 @@ function dash() {
   const role = ROLE();
   const aktif = A('siswa').filter(s => s.status === 'Aktif');
   const g = A('guru').filter(x => x.aktif === 'Aktif');
-  const hadir = A('presensi').filter(x => x.st === 'Hadir').length, tot = A('presensi').length;
-  const sn = A('nilai').filter(n => !U.smt || n.smt === U.smt);
-  const masuk = A('kas').reduce((s, x) => s + num(x.masuk), 0), keluar = A('kas').reduce((s, x) => s + num(x.keluar), 0);
-  const tag = A('bayar').reduce((s, x) => s + num(x.tag), 0), byr = A('bayar').reduce((s, x) => s + num(x.byr), 0);
-  const aduanBaru = A('aduan').filter(x => x.status !== 'Selesai').length;
-  const pendingTotal = getUnits().filter(u => u.status === 'Menunggu Persetujuan').length + (D.pending_changes || []).filter(c => c.status === 'Menunggu').length;
-
   const pusatSummary = role === 'superadmin' ? el('div', { class: 'paper' },
     el('div', { style: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px' },
-      el('h3', { style: 'margin:0;color:var(--pri)' }, `🏛️ Pusat Kendali AyoNgaji (${getUnits().length} Lembaga Terdaftar)`),
-      el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap' },
-        pendingTotal > 0 ? el('button', { class: 'btn', style: 'background:var(--warn)', onclick: () => { view = 'persetujuan'; render(); } }, `🔔 ${pendingTotal} Persetujuan Tertunda`) : null,
-        el('button', { class: 'btn s', onclick: () => { view = 'unit'; render(); } }, '+ Kelola Daftar Lembaga')
-      )
+      el('h3', { style: 'margin:0;color:var(--pri)' }, `🏛️ Pusat Kendali AyoNgaji (${getUnits().length} Lembaga)`),
+      el('button', { class: 'btn s', onclick: () => { view = 'unit'; render(false); } }, '+ Kelola Daftar Lembaga')
     ),
     el('div', { class: 'tw' }, el('table', {},
-      el('thead', {}, el('tr', {}, ['Kode', 'Nama Sekolah / Madrasah / Rombel', 'Jenjang', 'Status', 'Siswa', 'Aksi Cepat'].map(h => el('th', {}, h)))),
-      el('tbody', {}, getUnits().map(u => {
-        const sCount = (D.siswa || []).filter(s => s.unitId === u.id && s.status === 'Aktif').length;
-        return el('tr', {},
-          el('td', {}, el('b', {}, u.kode)),
-          el('td', {}, u.nama, u.id === activeUnitId ? el('span', { class: 'badge ok', style: 'margin-left:6px' }, 'Aktif Dipilih') : null),
-          el('td', {}, u.jenjang),
-          el('td', {}, el('span', { class: 'badge ' + (u.status === 'Aktif' ? 'ok' : 'warn') }, u.status || 'Aktif')),
-          el('td', { class: 'n' }, sCount),
-          el('td', {}, el('button', { class: 'btn o s', onclick: () => { activeUnitId = u.id; AB.kelas = ''; render(); toast('Menampilkan data: ' + u.nama); } }, 'Buka Lembaga'))
-        );
-      }))
+      el('thead', {}, el('tr', {}, ['Kode', 'Nama Lembaga', 'Jenjang', 'Aksi'].map(h => el('th', {}, h)))),
+      el('tbody', {}, getUnits().map(u => el('tr', {},
+        el('td', {}, el('b', {}, u.kode)),
+        el('td', {}, u.nama, u.id === activeUnitId ? el('span', { class: 'badge ok', style: 'margin-left:6px' }, 'Aktif') : null),
+        el('td', {}, u.jenjang),
+        el('td', {}, el('button', { class: 'btn o s', onclick: () => { activeUnitId = u.id; AB.kelas = ''; render(true); toast('Beralih ke: ' + u.nama); } }, 'Buka Lembaga'))
+      )))
     ))
   ) : null;
-
-  const C = [
-    ['Siswa Aktif', aktif.length], ['Guru & Tendik', g.length], ['Kelas / Rombel', A('kelas').length],
-    ['Kehadiran Siswa', tot ? pc(hadir / tot) : '-'], ['Rata-rata Nilai', sn.length ? (sn.reduce((s, x) => s + num(x.nilai), 0) / sn.length).toFixed(1) : '-'],
-    ['Target Materi Aktif', A('target_materi').length],
-    ['Saldo Kas Lembaga', rp(masuk - keluar)], ['Tunggakan SPP', rp(tag - byr)],
-    ['Aduan Aktif', aduanBaru]
-  ];
-
-  const per = A('kelas').map(k => {
-    const s = aktif.filter(x => x.kelas === k.nama);
-    return [k.nama, k.wali || '-', s.length, s.filter(x => x.jk === 'L').length, s.filter(x => x.jk === 'P').length];
-  });
-
   return [
     pusatSummary,
     el('div', { class: 'note', style: 'display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px' },
-      el('span', {}, `🏫 Lembaga Aktif: ${U.nama} • Login: ${SESSION.nama} (${JABATAN()})`),
+      el('span', {}, `🏫 Lembaga Aktif: ${U.nama} • Login: ${SESSION.nama}`),
       el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap' },
-        el('button', { class: 'btn s', onclick: () => { view = 'absen'; ANIM = 1; render(); } }, '☑️ Checklist Absen'),
-        el('button', { class: 'btn o s', onclick: () => { view = 'scanid'; ANIM = 1; render(); } }, '📷 Scan Barcode'),
-        el('button', { class: 'btn o s', onclick: () => { view = 'targetmateri'; ANIM = 1; render(); } }, '🎯 Target Materi')
+        role === 'superadmin' ? el('button', { class: 'btn o s', onclick: openQuickEditUnitName }, '✏️ Edit Nama Lembaga') : null,
+        el('button', { class: 'btn s', onclick: () => { view = 'absen'; render(false); } }, '☑️ Absen'),
+        el('button', { class: 'btn o s', onclick: () => { view = 'targetmateri'; render(false); } }, '🎯 Target Materi')
       )
     ),
-    el('div', { class: 'cards' }, C.map((c, i) => el('div', { class: 'card', style: '--i:' + i }, el('b', {}, String(c[1])), el('span', {}, c[0])))),
-    el('h3', { style: 'margin:0 0 10px' }, `Rekapitulasi Siswa per Kelas (${U.nama})`),
-    el('div', { class: 'tw' }, per.length ? el('table', {},
-      el('thead', {}, el('tr', {}, ['Kelas', 'Wali Kelas', 'Total Siswa', 'Laki-laki', 'Perempuan'].map(h => el('th', {}, h)))),
-      el('tbody', {}, per.map(r => el('tr', {}, r.map(v => el('td', {}, v)))))
-    ) : el('div', { class: 'empty' }, 'Isi data Kelas dan Siswa untuk lembaga ini terlebih dahulu.'))
+    el('div', { class: 'cards' },
+      el('div', { class: 'card' }, el('b', {}, aktif.length), el('span', {}, 'Siswa Aktif')),
+      el('div', { class: 'card' }, el('b', {}, g.length), el('span', {}, 'Guru & Tendik')),
+      el('div', { class: 'card' }, el('b', {}, A('kelas').length), el('span', {}, 'Kelas / Rombel')),
+      el('div', { class: 'card' }, el('b', {}, A('target_materi').length), el('span', {}, 'Target Materi'))
+    )
   ];
 }
 
 function portal() {
   const U = getUnitCfg();
   const ns = myNis();
-  if (!ns.length) return [el('div', { class: 'empty' }, 'Akun ini belum terhubung dengan NIS siswa. Hubungi Admin Lembaga.')];
   if (!ns.includes(PS)) PS = ns[0];
   const s = A('siswa').find(x => x.nis === PS);
-
-  const pick = ns.length > 1 ? el('div', { style: 'margin-bottom:14px;display:flex;align-items:center;gap:10px' },
-    el('b', {}, 'Pilih Ananda:'),
-    el('select', { onchange: e => { PS = e.target.value; render(); }, style: 'max-width:280px' },
-      ns.map(n => el('option', { value: n }, ((A('siswa').find(x => x.nis === n) || {}).nama || n) + ' (' + n + ')'))
-    )
-  ) : null;
-  if (pick) pick.querySelector('select').value = PS;
-  if (!s) return [pick, el('div', { class: 'empty' }, 'Data siswa dengan NIS tersebut tidak ditemukan.')];
-
-  const n = A('nilai').filter(x => x.siswa === PS && (!U.smt || x.smt === U.smt));
-  const p = A('presensi').filter(x => x.siswa === PS);
-  const by = A('bayar').filter(x => x.siswa === PS);
-  const tmKelas = A('target_materi').filter(m => m.kelas === s.kelas);
-  const tmDone = tmKelas.filter(m => A('capaian_siswa').some(c => c.nis === PS && c.targetId === m.id && c.tuntas)).length;
-  const tmPct = tmKelas.length ? (tmDone / tmKelas.length) * 100 : 0;
-
-  const C = [
-    ['Kelas Saat Ini', s.kelas || '-'],
-    ['Capaian Target Materi', tmKelas.length ? `${tmPct.toFixed(0)}% (${tmDone}/${tmKelas.length})` : '-'],
-    ['Rata-rata Nilai', n.length ? (n.reduce((t, x) => t + num(x.nilai), 0) / n.length).toFixed(1) : '-'],
-    ['Tingkat Kehadiran', p.length ? pc(p.filter(x => x.st === 'Hadir').length / p.length) : '-'],
-    ['Sisa Tagihan SPP', rp(by.reduce((t, x) => t + num(x.tag) - num(x.byr), 0))]
-  ];
-
-  const tb = (t, H, rows) => [
-    el('h3', { style: 'margin:18px 0 8px' }, t),
-    el('div', { class: 'tw' }, rows.length ? el('table', {},
-      el('thead', {}, el('tr', {}, H.map(x => el('th', {}, x)))),
-      el('tbody', {}, rows.map(r => el('tr', {}, r.map(v => el('td', {}, v)))))
-    ) : el('div', { class: 'empty' }, 'Belum ada catatan data.'))
-  ];
-  const srt = a => a.slice().sort((x, y) => (y.tgl || '') < (x.tgl || '') ? -1 : 1).slice(0, 10);
-  const dt = v => disp(['', '', 'd'], v);
-
-  return [
-    pick,
-    el('div', { class: 'paper', style: 'display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px' },
-      el('div', {},
-        el('h3', { style: 'margin:0;color:var(--pri)' }, '👋 Selamat datang, ' + s.nama),
-        el('div', { class: 'sub', style: 'margin:4px 0 0' }, `${U.nama} • NIS: ${s.nis} | Kelas: ${s.kelas || '-'}`)
-      ),
-      el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' },
-        el('button', { class: 'btn', onclick: () => { view = 'kartuid'; ANIM = 1; render(); } }, '🪪 Lihat Kartu ID Barcode'),
-        el('button', { class: 'btn wa', onclick: () => { view = 'aduan'; ANIM = 1; render(); } }, '💬 Laporan / Izin WA')
-      )
-    ),
-    el('div', { class: 'cards' }, C.map((c, i) => el('div', { class: 'card', style: '--i:' + i }, el('b', {}, String(c[1])), el('span', {}, c[0])))),
-    ...tb('🎯 Kontrol Target Materi Kelas', ['Mata Pelajaran', 'Target Materi', 'Status Capaian'], tmKelas.map(m => {
-      const ok = A('capaian_siswa').some(c => c.nis === PS && c.targetId === m.id && c.tuntas);
-      return [m.mapel, m.judul, ok ? '✅ Sudah Tuntas' : '⏳ Belum Tuntas'];
-    })),
-    ...tb('📚 Nilai Terbaru', ['Tanggal', 'Mata Pelajaran', 'Jenis', 'Nilai'], srt(n).map(x => [dt(x.tgl), x.mapel, x.jenis, x.nilai])),
-    ...tb('✅ Riwayat Kehadiran', ['Tanggal', 'Status', 'Keterangan'], srt(p).map(x => [dt(x.tgl), x.st, x.ket || '-'])),
-    ...tb('💳 Riwayat Pembayaran', ['Tanggal', 'Jenis', 'Tagihan', 'Dibayar', 'Status'], srt(by).map(x => [dt(x.tgl), x.jenis, rp(num(x.tag)), rp(num(x.byr)), num(x.byr) >= num(x.tag) ? 'Lunas' : 'Belum Lunas']))
-  ];
+  if (!s) return [el('div', { class: 'empty' }, 'Data siswa tidak ditemukan.')];
+  return [el('div', { class: 'paper' }, el('h3', { style: 'margin:0;color:var(--pri)' }, `👋 ${s.nama} (${U.nama})`), el('p', {}, `NIS: ${s.nis} | Kelas: ${s.kelas}`))];
 }
 
 function rapor() {
-  const U = getUnitCfg();
-  const kkm = U.kkm, A_ = U.bA, B_ = U.bB, C_ = U.bC;
-  const rows = A('siswa').filter(s => s.status === 'Aktif').map(s => {
-    const n = A('nilai').filter(x => x.siswa === s.nis && (!U.smt || x.smt === U.smt));
-    const p = A('presensi').filter(x => x.siswa === s.nis);
-    const tmKelas = A('target_materi').filter(m => m.kelas === s.kelas);
-    const tmDone = tmKelas.filter(m => A('capaian_siswa').some(c => c.nis === s.nis && c.targetId === m.id && c.tuntas)).length;
-    const avg = n.length ? n.reduce((a, x) => a + num(x.nilai), 0) / n.length : null;
-    return {
-      s, avg, bt: n.filter(x => num(x.nilai) < kkm).length,
-      tmPct: tmKelas.length ? (tmDone / tmKelas.length) * 100 : null,
-      hd: p.length ? p.filter(x => x.st === 'Hadir').length / p.length : null,
-      poin: A('pelanggaran').filter(x => x.siswa === s.nis).reduce((a, x) => a + num(x.poin), 0),
-      pr: A('prestasi').filter(x => x.siswa === s.nis).length
-    };
-  });
-  rows.forEach(r => {
-    r.rk = r.avg == null ? '' : rows.filter(o => o.s.kelas === r.s.kelas && o.avg != null && o.avg > r.avg).length + 1;
-    r.pd = r.avg == null ? '' : r.avg >= A_ ? 'A' : r.avg >= B_ ? 'B' : r.avg >= C_ ? 'C' : 'D';
-  });
-  const H = ['NIS', 'Nama', 'Kelas', 'Target Materi', 'Rata-rata', 'Predikat', 'Peringkat', 'Kehadiran', 'Pelanggaran', 'Prestasi'];
-  return [
-    el('p', { class: 'sub' }, `Rekap otomatis nilai, capaian target materi, dan kehadiran siswa pada ${U.nama} (Semester ${U.smt}).`),
-    el('div', { class: 'tw' }, rows.length ? el('table', {},
-      el('thead', {}, el('tr', {}, H.map(h => el('th', {}, h)))),
-      el('tbody', {}, rows.map(r => el('tr', {}, [r.s.nis, r.s.nama, r.s.kelas, r.tmPct == null ? '-' : r.tmPct.toFixed(0) + '%', r.avg == null ? '-' : r.avg.toFixed(1), r.pd, r.rk, r.hd == null ? '-' : pc(r.hd), r.poin, r.pr].map(v => el('td', {}, v ?? '')))))
-    ) : el('div', { class: 'empty' }, 'Belum ada siswa aktif.'))
-  ];
+  const rows = A('siswa').filter(s => s.status === 'Aktif');
+  return [el('div', { class: 'tw' }, rows.length ? el('table', {}, el('thead', {}, el('tr', {}, ['NIS', 'Nama', 'Kelas'].map(h => el('th', {}, h)))), el('tbody', {}, rows.map(s => el('tr', {}, el('td', {}, s.nis), el('td', {}, s.nama), el('td', {}, s.kelas))))) : el('div', { class: 'empty' }, 'Belum ada siswa.'))];
 }
 
 function cetak() {
   const U = getUnitCfg();
-  const role = ROLE();
-  const sis = A('siswa').filter(s => s.status === 'Aktif' && (!['siswa', 'wali'].includes(role) || myNis().includes(s.nis))).sort((a, b) => a.nama.localeCompare(b.nama));
-  if (!CS && ['siswa', 'wali'].includes(role) && sis[0]) CS = sis[0].nis;
-
-  const pick = el('select', { onchange: e => { CS = e.target.value; render(); }, style: 'max-width:320px' },
-    el('option', { value: '' }, '- pilih siswa -'),
-    sis.map(s => el('option', { value: s.nis }, s.nama + ' (' + (s.kelas || '-') + ')'))
-  );
+  const sis = A('siswa').filter(s => s.status === 'Aktif');
+  const pick = el('select', { onchange: e => { CS = e.target.value; render(true); }, style: 'max-width:300px' }, el('option', { value: '' }, '- pilih siswa -'), sis.map(s => el('option', { value: s.nis }, s.nama)));
   pick.value = CS;
-
   const s = sis.find(x => x.nis === CS);
-  const ctl = el('div', { class: 'noprint', style: 'display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap' },
-    pick,
-    el('button', { class: 'btn', onclick: () => window.print() }, '🖨️ Cetak / Simpan PDF'),
-    s && s.hp ? el('button', {
-      class: 'btn wa',
-      onclick: () => sendToWA(s.hp, `*INFO RAPOR DIGITAL AYONGAJI - ${U.nama}*\nYth. Wali Murid dari *${s.nama}* (NIS: ${s.nis}, Kelas: ${s.kelas}),\nLaporan Hasil Belajar Semester ${U.smt} Tahun Ajaran ${U.ta} sudah dapat dilihat melalui Portal Wali Murid.`)
-    }, '📲 Kabari Wali via WA') : null
-  );
-
-  if (!s) return [ctl, el('div', { class: 'empty' }, 'Pilih nama siswa di atas untuk menampilkan lembar rapor.')];
-
-  const k0 = U.kkm;
-  const n = A('nilai').filter(x => x.siswa === s.nis && (!U.smt || x.smt === U.smt));
-  const mp = [...new Set(n.map(x => x.mapel))].map(m => {
-    const v = n.filter(x => x.mapel === m);
-    const a = v.reduce((t, x) => t + num(x.nilai), 0) / v.length;
-    const mm = A('mapel').find(x => x.nama === m);
-    const kk = num(mm && mm.kkm) || k0;
-    return [m, kk, a.toFixed(1), a >= kk ? 'Tuntas' : 'Belum Tuntas'];
-  });
-  const tmKelas = A('target_materi').filter(m => m.kelas === s.kelas);
-  const tmDone = tmKelas.filter(m => A('capaian_siswa').some(c => c.nis === s.nis && c.targetId === m.id && c.tuntas)).length;
-  const tmPct = tmKelas.length ? ((tmDone / tmKelas.length) * 100).toFixed(0) + '%' : '-';
-
-  const p = A('presensi').filter(x => x.siswa === s.nis);
-  const c = t => p.filter(x => x.st === t).length;
-  const kls = A('kelas').find(k => k.nama === s.kelas) || {};
-  const avg = mp.length ? (mp.reduce((t, x) => t + Number(x[2]), 0) / mp.length).toFixed(1) : '-';
-  const tb = (H, rows) => el('table', {}, el('thead', {}, el('tr', {}, H.map(h => el('th', {}, h)))), el('tbody', {}, rows.map(r => el('tr', {}, r.map(v => el('td', {}, v))))));
-
   return [
-    ctl,
-    el('div', { class: 'paper' },
-      el('div', { class: 'kop' },
-        U.logo ? el('img', { src: U.logo, class: 'kop-logo', alt: 'Logo' }) : createPPGLogoSVG(68),
-        el('div', {},
-          el('p', {}, 'AYONGAJI • DADIO GURUNE JAGAT'),
-          el('h2', {}, (U.nama || 'NAMA LEMBAGA').toUpperCase()),
-          el('p', {}, [U.alamat, U.kota].filter(Boolean).join(', ')),
-          el('p', {}, ['NPSN/NSM: ' + (U.npsn || '-'), U.telp ? 'Telp: ' + U.telp : ''].filter(Boolean).join(' | '))
-        )
-      ),
-      el('h3', { style: 'text-align:center;margin:10px 0' }, 'LAPORAN HASIL BELAJAR & CAPAIAN MATERI'),
-      tb(['Nama Siswa', 'NIS', 'Kelas', 'Tahun Ajaran', 'Semester'], [[s.nama, s.nis, s.kelas || '-', U.ta || '-', U.smt || '-']]),
-      el('br'),
-      mp.length ? tb(['Mata Pelajaran', 'KKM', 'Nilai Akhir', 'Keterangan'], mp.concat([['Rata-rata Keseluruhan', '', avg, '']])) : el('div', { class: 'empty' }, 'Belum ada nilai tercatat pada semester ini.'),
-      el('br'),
-      tb(['Capaian Target Materi', 'Hadir', 'Sakit', 'Izin', 'Alpa', 'Prestasi'], [[`${tmPct} (${tmDone}/${tmKelas.length})`, c('Hadir'), c('Sakit'), c('Izin'), c('Alpa'), A('prestasi').filter(x => x.siswa === s.nis).length]]),
-      el('div', { class: 'sig' },
-        el('div', {}, 'Wali Kelas,', el('br'), el('br'), el('br'), el('br'), el('b', {}, kls.wali || '....................')),
-        el('div', {}, 'Kepala ' + (U.jenjang || 'Lembaga') + ',', el('br'), el('br'), el('br'), el('br'), el('b', {}, U.kepala || '....................'))
-      )
-    )
+    el('div', { class: 'noprint', style: 'display:flex;gap:10px;margin-bottom:14px' }, pick, el('button', { class: 'btn', onclick: () => window.print() }, '🖨️ Cetak Rapor')),
+    s ? el('div', { class: 'paper' }, el('h2', {}, U.nama), el('p', {}, `Nama: ${s.nama} | NIS: ${s.nis} | Kelas: ${s.kelas}`)) : el('div', { class: 'empty' }, 'Pilih siswa.')
   ];
 }
 
 function akun() {
-  const kd = () => { const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; return Array.from(crypto.getRandomValues(new Uint8Array(8)), b => a[b % a.length]).join(''); };
-  const F = [
-    ['nama', 'Nama Lengkap Pengguna', 't'],
-    ['rl', 'Level Hak Akses', 's', ['Admin Utama (Pusat)', 'Admin Lembaga / Sekolah', 'Kepala Sekolah / Madrasah', 'Guru / Pengajar', 'Tendik / Tata Usaha', 'Siswa / Santri', 'Wali Murid']],
-    ['unitId', 'Lembaga / Sekolah (Kosongkan jika Admin Utama)', 'r', 'unit'],
-    ['jabatan', 'Jabatan Spesifik (Contoh: Operator TPQ, Guru Kelas 1, Bendahara)', 't'],
-    ['ref', 'Relasi Data (Guru: Nama Lengkap | Siswa: NIS | Wali: NIS anak)', 't'],
-    ['kode', 'Kode Akses Login (Kosongkan untuk acak otomatis)', 't']
-  ];
-  const rows = (D.accounts || []).filter(a => ROLE() === 'superadmin' || a.unitId === activeUnitId).sort((a, b) => (b._t || 0) - (a._t || 0));
-
-  const tb = el('div', { class: 'tw' }, rows.length ? el('table', {},
-    el('thead', {}, el('tr', {}, ['Nama Pengguna', 'Level Akses', 'Lembaga / Sekolah', 'Jabatan', 'Kode Akses', 'Aksi'].map(h => el('th', {}, h)))),
-    el('tbody', {}, rows.map(a => el('tr', {},
-      el('td', {}, a.nama),
-      el('td', {}, el('span', { class: 'badge' }, RL[a.role] || a.role)),
-      el('td', {}, a.role === 'superadmin' ? 'Semua Lembaga (Pusat)' : (getUnits().find(u => u.id === a.unitId) || {}).nama || '-'),
-      el('td', {}, a.jabatan || '-'),
-      el('td', { style: 'font-family:monospace;font-weight:bold;letter-spacing:.1em;color:var(--pri)' }, a.kode),
-      el('td', {},
-        el('button', { class: 'btn o s', onclick: () => { navigator.clipboard?.writeText(a.kode); toast('Kode akses disalin: ' + a.kode); } }, 'Salin'), ' ',
-        (() => {
-          const b = el('button', { class: 'btn d s' }, 'Hapus');
-          b.onclick = () => {
-            if (a.id === SESSION.id) { toast('Tidak dapat menghapus akun yang sedang aktif dipakai.'); return; }
-            if (b.dataset.s) del('accounts', a.id);
-            else { b.dataset.s = 1; b.textContent = 'Yakin?'; setTimeout(() => { b.dataset.s = ''; b.textContent = 'Hapus'; }, 3000); }
-          };
-          return b;
-        })()
-      )
-    )))
-  ) : el('div', { class: 'empty' }, 'Belum ada akun terdaftar.'));
-
-  return [
-    el('p', { class: 'sub' }, 'Buat akun operator, kepala sekolah, guru, atau siswa untuk masing-masing lembaga yang tergabung dalam AyoNgaji.'),
-    el('div', { class: 'top' }, el('button', {
-      class: 'btn',
-      onclick: () => form(F, { unitId: activeUnitId }, d => {
-        d.role = Object.keys(RL).find(k => RL[k] === d.rl);
-        delete d.rl;
-        if (!d.role) { toast('Pilih level hak akses terlebih dahulu'); return; }
-        if (d.role !== 'superadmin' && !d.unitId) d.unitId = activeUnitId;
-        if (!d.jabatan) d.jabatan = RL[d.role];
-        d.kode = (d.kode || kd()).trim().toUpperCase();
-        put('accounts', uid(), d);
-      }, '+ Buat Akun Lembaga / Pengguna Baru')
-    }, '+ Tambah Akun Baru')),
-    tb
-  ];
+  const rows = (D.accounts || []).filter(a => ROLE() === 'superadmin' || a.unitId === activeUnitId);
+  return [el('div', { class: 'tw' }, el('table', {}, el('thead', {}, el('tr', {}, ['Nama', 'Role', 'Kode'].map(h => el('th', {}, h)))), el('tbody', {}, rows.map(a => el('tr', {}, el('td', {}, a.nama), el('td', {}, RL[a.role] || a.role), el('td', {}, a.kode))))))];
 }
 
 function settings() {
@@ -2031,120 +1268,30 @@ function settings() {
   const g = el('div', { class: 'fg' }), inp = {};
   SET_UNIT.forEach(f => {
     const i = f[2] === 's' ? el('select', {}, el('option', { value: '' }, '-'), f[3].map(o => el('option', { value: o }, o))) : el('input', { type: f[2] === 'n' ? 'number' : 'text' });
-    i.value = U[f[0]] ?? '';
-    inp[f[0]] = i;
+    i.value = U[f[0]] ?? ''; inp[f[0]] = i;
     g.append(el('div', {}, el('label', {}, f[1]), i));
   });
-
-  const handleLogoUpload = (file) => {
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const max = 220;
-        let w = img.width, h = img.height;
-        if (w > max || h > max) {
-          if (w > h) { h = Math.round(h * max / w); w = max; }
-          else { w = Math.round(w * max / h); h = max; }
-        }
-        canvas.width = w;
-        canvas.height = h;
-        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-        putUnitCfg({ logo: canvas.toDataURL('image/png') });
-      };
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const fileLogo = el('input', {
-    type: 'file', accept: 'image/png,image/jpeg,image/webp,image/svg+xml', style: 'display:none',
-    onchange: e => handleLogoUpload(e.target.files[0])
-  });
-
-  const exportJson = () => {
-    const blob = new Blob([JSON.stringify({ D, S }, null, 2)], { type: 'application/json' });
-    const a = el('a', { href: URL.createObjectURL(blob), download: `Backup_AyoNgaji_${today()}.json` });
-    a.click();
-    toast('File cadangan seluruh lembaga berhasil diunduh');
-  };
-
-  const importJson = () => {
-    const i = el('input', { type: 'file', accept: '.json' });
-    i.onchange = async () => {
-      try {
-        const parsed = JSON.parse(await i.files[0].text());
-        if (parsed.D && parsed.S) { D = parsed.D; S = parsed.S; saveStorage(); render(); toast('Database berhasil dipulihkan!'); }
-        else toast('Format file cadangan tidak valid.');
-      } catch (e) { toast('Gagal membaca file JSON.'); }
-    };
-    i.click();
-  };
-
-  const inpAlamatPusat = el('input', { value: S.alamatPusat || '' });
-
   return [
-    !isSuper ? el('div', { class: 'note' }, 'ℹ️ Perubahan logo, alamat, maupun identitas lembaga oleh Admin Lembaga akan dikirim terlebih dahulu untuk disetujui oleh ', el('b', {}, 'Admin Utama (Mas Tri)'), '.') : null,
-    isSuper ? el('div', { class: 'paper' },
-      el('h3', { style: 'margin:0 0 10px;color:var(--pri)' }, '🏛️ Pengaturan Alamat Pusat (Tampil di Halaman Depan AyoNgaji)'),
-      el('div', { style: 'display:flex;gap:10px;flex-wrap:wrap' },
-        inpAlamatPusat,
-        el('button', { class: 'btn', onclick: () => { S.alamatPusat = inpAlamatPusat.value; saveStorage(); render(); toast('Alamat utama aplikasi tersimpan!'); } }, 'Simpan Alamat Utama')
-      )
-    ) : null,
     el('div', { class: 'paper' },
-      el('h3', { style: 'margin:0 0 12px;color:var(--pri)' }, `🏫 Logo, Alamat & Target Standar: ${U.nama}`),
-      el('div', { style: 'display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px;background:var(--hl);border-radius:12px;margin-bottom:16px' },
-        U.logo
-          ? el('img', { src: U.logo, style: 'width:72px;height:72px;object-fit:contain;border-radius:12px;background:#fff;padding:4px;border:1px solid var(--bd)' })
-          : createPPGLogoSVG(72),
-        el('div', { style: 'flex:1;min-width:200px' },
-          el('b', { style: 'display:block;margin-bottom:4px' }, `Logo Lembaga: ${U.nama}`),
-          el('small', { style: 'display:block;color:var(--mut);margin-bottom:8px' }, isSuper ? 'Admin Utama dapat mengubah langsung.' : 'Unggah logo baru untuk diajukan ke Admin Utama.'),
-          canW ? el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' },
-            fileLogo,
-            el('button', { class: 'btn s', onclick: () => fileLogo.click() }, isSuper ? '🖼️ Unggah / Ganti Logo' : '📩 Ajukan Logo Baru'),
-            U.logo ? el('button', { class: 'btn d s', onclick: () => putUnitCfg({ logo: '' }) }, 'Reset ke Logo PPG') : null
-          ) : null
-        )
-      ),
+      el('h3', { style: 'margin:0 0 12px;color:var(--pri)' }, `🏫 Identitas & Target Lembaga: ${U.nama}`),
       g,
-      canW ? el('button', {
-        class: 'btn', style: 'margin-top:16px',
-        onclick: () => putUnitCfg(Object.fromEntries(SET_UNIT.map(f => [f[0], f[2] === 'n' && inp[f[0]].value !== '' ? Number(inp[f[0]].value) : inp[f[0]].value])))
-      }, isSuper ? '💾 Simpan Identitas, Logo & Target Lembaga' : '📨 Ajukan Perubahan ke Admin Utama') : null
-    ),
-    el('div', { class: 'paper' },
-      el('h3', { style: 'margin:0 0 8px' }, '📦 Sinkronisasi & Cadangan Database (.JSON)'),
-      el('div', { style: 'display:flex;gap:10px;flex-wrap:wrap' },
-        el('button', { class: 'btn o', onclick: exportJson }, '⬇️ Unduh Backup (.JSON)'),
-        isSuper ? el('button', { class: 'btn o', onclick: importJson }, '⬆️ Pulihkan Data (.JSON)') : null
-      )
+      canW ? el('button', { class: 'btn', style: 'margin-top:16px', onclick: () => putUnitCfg(Object.fromEntries(SET_UNIT.map(f => [f[0], f[2] === 'n' && inp[f[0]].value !== '' ? Number(inp[f[0]].value) : inp[f[0]].value]))) }, isSuper ? '💾 Simpan Identitas Lembaga' : '📨 Ajukan Perubahan') : null
     )
   ];
 }
 
 function logv() {
   const L = A('log').sort((a, b) => b.t - a.t);
-  return [
-    el('p', { class: 'sub' }, 'Rekam jejak otomatis setiap perubahan data (300 aktivitas terakhir).'),
-    el('div', { class: 'tw' }, L.length ? el('table', {},
-      el('thead', {}, el('tr', {}, ['Waktu', 'Pengguna & Lembaga', 'Aksi', 'Modul', 'Keterangan Data'].map(h => el('th', {}, h)))),
-      el('tbody', {}, L.map(x => el('tr', {}, [new Date(x.t).toLocaleString('id-ID'), x.u, x.a, (M[x.m] || {}).l || x.m, x.d].map(v => el('td', {}, v)))))
-    ) : el('div', { class: 'empty' }, 'Belum ada aktivitas tercatat.'))
-  ];
+  return [el('div', { class: 'tw' }, L.length ? el('table', {}, el('thead', {}, el('tr', {}, ['Waktu', 'Pengguna', 'Aksi', 'Detail'].map(h => el('th', {}, h)))), el('tbody', {}, L.map(x => el('tr', {}, el('td', {}, new Date(x.t).toLocaleString('id-ID')), el('td', {}, x.u), el('td', {}, x.a), el('td', {}, x.d))))) : el('div', { class: 'empty' }, 'Belum ada log.'))];
 }
 
 function toggleTheme() {
-  const cur = document.documentElement.getAttribute('data-theme');
-  const next = cur === 'dark' ? 'light' : 'dark';
+  const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', next);
   localStorage.setItem(STORE_KEY + '_THEME', next);
 }
 
-function render() {
+function render(keepScroll = false) {
   const role = ROLE();
   $('#app').classList.toggle('lg', !role);
   if (!role) return login();
@@ -2153,84 +1300,56 @@ function render() {
   if (!allowed(view)) view = (role === 'siswa' || role === 'wali') ? 'portal' : 'dash';
   canW = mayW(view);
 
-  const nav = $('#nav');
-  const navItems = NAV.map(([g, it]) => [g, it.filter(([k]) => allowed(k))]).filter(x => x[1].length);
+  const navEl = $('#nav');
+  const prevNavScroll = navEl ? navEl.scrollTop : 0;
+  const navScrollBox = navEl ? navEl.querySelector('.nav-scroll') : null;
+  const prevSubScroll = navScrollBox ? navScrollBox.scrollTop : 0;
 
+  const navItems = NAV.map(([g, it]) => [g, it.filter(([k]) => allowed(k))]).filter(x => x[1].length);
   const unitSelector = role === 'superadmin' ? el('div', { class: 'unit-switcher' },
     el('label', {}, '🏛️ Lembaga Aktif (Admin Utama):'),
     (() => {
-      const sel = el('select', {
-        onchange: e => { activeUnitId = e.target.value; AB.kelas = ''; tmKelasFilter = ''; krtKelasFilter = ''; CS = ''; render(); toast('Beralih ke: ' + getUnitObj(activeUnitId).nama); }
-      }, getUnits().map(u => el('option', { value: u.id }, `${u.kode} - ${u.nama}`)));
+      const sel = el('select', { onchange: e => { activeUnitId = e.target.value; AB.kelas = ''; tmKelasFilter = ''; krtKelasFilter = ''; CS = ''; ANIM = 0; render(true); toast('Beralih ke: ' + getUnitObj(activeUnitId).nama); } }, getUnits().map(u => el('option', { value: u.id }, `${u.kode} - ${u.nama}`)));
       sel.value = activeUnitId;
       return sel;
     })()
   ) : null;
 
-  nav.replaceChildren(
+  navEl.replaceChildren(
     el('div', { class: 'brand-box' },
-      el('div', { class: 'brand-head' },
-        U.logo ? el('img', { src: U.logo, class: 'brand-logo', alt: 'Logo' }) : createPPGLogoSVG(44),
-        el('div', {},
-          el('h1', {}, 'AyoNgaji'),
-          el('span', { class: 'brand-sub' }, 'Dadio Gurune Jagat')
-        )
-      ),
+      el('div', { class: 'brand-head' }, U.logo ? el('img', { src: U.logo, class: 'brand-logo' }) : createPPGLogoSVG(42), el('div', {}, el('h1', {}, 'AyoNgaji'), el('span', { class: 'brand-sub' }, 'Dadio Gurune Jagat'))),
       el('div', { class: 'role-pill' }, `${ROLE_ICO[role] || '👤'} ${JABATAN()}`),
       unitSelector,
-      el('div', { class: 'cloud-status' },
-        el('span', { class: 'dot' + (cloudOnline ? '' : ' off') }),
-        cloudOnline ? 'Cloud Sinkron Aktif' : (sb ? 'Menghubungkan Cloud...' : 'Mode Penyimpanan Lokal')
-      )
+      el('div', { class: 'cloud-status' }, el('span', { class: 'dot' + (cloudOnline ? '' : ' off') }), cloudOnline ? 'Cloud Sinkron Aktif' : (sb ? 'Menghubungkan Cloud...' : 'Mode Lokal'))
     ),
     el('div', { class: 'nav-scroll' },
       navItems.flatMap(([g, it]) => [
         el('h2', {}, g),
         ...it.map(([k, l]) => el('button', {
+          type: 'button',
           class: 'nav-btn' + (k === view ? ' on' : ''),
-          onclick: () => { stopScanCam(); view = k; q = ''; ANIM = 1; render(); }
+          onclick: () => { if (view === k) return; stopScanCam(); view = k; q = ''; ANIM = 1; render(false); }
         }, l))
       ])
     ),
     el('div', { class: 'nav-foot' },
-      el('button', { class: 'btn o s', style: 'flex:1', onclick: toggleTheme, title: 'Ganti Tema Terang/Gelap' }, '🌓 Tema'),
-      el('button', { class: 'btn d s', style: 'flex:1', onclick: () => { setSession(null); toast('Anda telah keluar dari AyoNgaji'); } }, '🚪 Keluar')
+      el('button', { type: 'button', class: 'btn o s', style: 'flex:1', onclick: toggleTheme }, '🌓 Tema'),
+      el('button', { type: 'button', class: 'btn d s', style: 'flex:1', onclick: () => { setSession(null); toast('Keluar dari AyoNgaji'); } }, '🚪 Keluar')
     )
   );
 
-  const mobQuick = (role === 'siswa' || role === 'wali')
-    ? [['portal', '🏠', 'Portal'], ['kartuid', '🪪', 'Kartu ID'], ['aduan', '💬', 'Aduan'], ['cetak', '🖨️', 'Rapor']]
-    : [['dash', '📊', 'Beranda'], ['absen', '☑️', 'Absen'], ['scanid', '📷', 'Scan ID'], ['targetmateri', '🎯', 'Materi']];
+  const nextSubScrollBox = navEl.querySelector('.nav-scroll');
+  if (nextSubScrollBox) nextSubScrollBox.scrollTop = prevSubScroll;
+  navEl.scrollTop = prevNavScroll;
 
-  $('#mobBar').replaceChildren(
-    ...mobQuick.filter(([k]) => allowed(k)).map(([k, ico, lbl]) => el('button', {
-      class: view === k ? 'on' : '',
-      onclick: () => { stopScanCam(); view = k; q = ''; ANIM = 1; render(); }
-    }, el('span', { class: 'mi' }, ico), lbl))
-  );
+  const mobQuick = (role === 'siswa' || role === 'wali') ? [['portal', '🏠', 'Portal'], ['kartuid', '🪪', 'Kartu ID'], ['aduan', '💬', 'Aduan']] : [['dash', '📊', 'Beranda'], ['absen', '☑️', 'Absen'], ['scanid', '📷', 'Scan ID'], ['targetmateri', '🎯', 'Materi']];
+  $('#mobBar').replaceChildren(...mobQuick.filter(([k]) => allowed(k)).map(([k, ico, lbl]) => el('button', { type: 'button', class: view === k ? 'on' : '', onclick: () => { if (view === k) return; view = k; render(false); } }, el('span', { class: 'mi' }, ico), lbl)));
 
   const main = $('#main');
   const m = M[view];
-  const T = {
-    dash: `Dashboard AyoNgaji (${U.nama})`,
-    absen: 'Absensi Checklist Guru',
-    scanid: 'Scan Kartu ID Barcode Siswa',
-    kartuid: 'Cetak Kartu ID Barcode & QR Siswa',
-    targetmateri: 'Kontrol Target Materi & Evaluasi Siswa',
-    evalcapai: 'Evaluasi Ketuntasan Nilai & Kehadiran',
-    persetujuan: 'Persetujuan Admin Utama (Lembaga & Logo)',
-    aduan: 'Pusat Laporan & Aduan WhatsApp',
-    rapor: 'Rekapitulasi Rapor',
-    cetak: 'Cetak Rapor Siswa',
-    set: 'Identitas, Logo & Target Lembaga',
-    log: 'Riwayat Aktivitas Sistem',
-    portal: 'Portal Akademik Pribadi',
-    akun: 'Manajemen Akun & Hak Lembaga'
-  };
-  const title = T[view] || m.l;
-  const top = el('div', { class: 'top' }, el('h2', {}, title));
+  const T = { dash: `Dashboard AyoNgaji (${U.nama})`, absen: 'Absensi Checklist Guru', scanid: 'Scan Kartu ID Barcode', kartuid: 'Cetak Kartu ID Barcode', targetmateri: 'Kontrol Target Materi', evalcapai: 'Evaluasi Ketercapaian', persetujuan: 'Persetujuan Pusat', aduan: 'Laporan & Aduan WA', rapor: 'Rekap Rapor', cetak: 'Cetak Rapor', set: 'Identitas, Logo & Target', log: 'Riwayat Aktivitas', portal: 'Portal Siswa / Wali', akun: 'Manajemen Akun' };
+  const top = el('div', { class: 'top' }, el('h2', {}, T[view] || m.l));
   let body = [];
-
   const V = { dash, absen, scanid: scanidView, kartuid: kartuidView, targetmateri: targetMateriView, evalcapai: evalCapaiView, persetujuan: persetujuanView, aduan: aduanView, rapor, cetak, set: settings, log: logv, portal, akun };
   if (V[view]) {
     body = V[view]();
@@ -2240,38 +1359,24 @@ function render() {
     top.append(s);
     if (canW && view === 'siswa') top.append(el('button', { class: 'btn o', onclick: () => openNaikKelasModal(null) }, '🎓 Naik Kelas Massal'));
     if (canW) top.append(el('button', { class: 'btn', onclick: () => form(m.f, {}, d => {
-      if (view === 'unit') {
-        const newId = 'u_' + uid();
-        if (!d.status) d.status = 'Aktif';
-        put('unit', newId, d);
-        activeUnitId = newId;
-        putUnitCfg({ nama: d.nama, jenjang: d.jenjang, npsn: d.npsn, kepala: d.kepala, alamat: d.alamat, kota: d.kota, telp: d.telp, waAdmin: d.waAdmin }, true);
-      } else {
-        put(view, uid(), d);
-      }
+      if (view === 'unit') { const newId = 'u_' + uid(); if (!d.status) d.status = 'Aktif'; put('unit', newId, d); activeUnitId = newId; putUnitCfg({ nama: d.nama, jenjang: d.jenjang, npsn: d.npsn, kepala: d.kepala, alamat: d.alamat, kota: d.kota, telp: d.telp, waAdmin: d.waAdmin }, true); }
+      else put(view, uid(), d);
     }, 'Tambah ' + m.l) }, '+ Tambah Data'));
     top.append(el('button', { class: 'btn o', onclick: () => csv(view) }, 'Unduh CSV'));
     if (canW) top.append(el('button', { class: 'btn o', onclick: () => impor(view) }, 'Impor CSV'));
     body = [w];
   }
 
-  main.replaceChildren(
-    el('div', { class: 'main-body' }, top, ...body.filter(Boolean)),
-    getCreditFooter()
-  );
-  main.classList.toggle('anim', !!ANIM);
-  ANIM = 0;
+  main.replaceChildren(el('div', { class: 'main-body' }, top, ...body.filter(Boolean)), getCreditFooter());
+  if (!keepScroll) window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('/sw.js').catch(() => {});
-}
-
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('/sw.js').catch(() => {});
 const savedTheme = localStorage.getItem(STORE_KEY + '_THEME');
 if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
 initStorage();
 initCloudRealtime();
-render();
+render(false);
 </script>
 </body>
 </html>
