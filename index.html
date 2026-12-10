@@ -3530,6 +3530,171 @@ render();
       ) : el('div', { class: 'empty' }, 'Data tidak ditemukan.'))
     ];
   }
+  // ==========================================================================
+  // FITUR V4: DASHBOARD PERSONAL RINGKAS KHUSUS GURU & KHUSUS SISWA
+  // ==========================================================================
+  function renderGuruPersonalDashboard() {
+    const U = getUnitCfg(activeUnitId);
+    const namaGuru = (SESSION && SESSION.nama) ? SESSION.nama : 'Guru / Pengajar';
+    const guruObj = byUnit('guru').find(g => (g.nama || '').trim().toLowerCase() === namaGuru.trim().toLowerCase()) || {};
+    const myRombels = getAllowedRombelsForCurrentUser();
+    const myRombelNames = myRombels.map(k => k.nama);
+    const mySiswa = byUnit('siswa').filter(s => s.status === 'Aktif' && myRombelNames.includes(s.kelas));
+    const myJadwal = byUnit('jadwal').filter(j => (j.guru || '').trim().toLowerCase().includes(namaGuru.trim().toLowerCase()));
+    const presToday = byUnit('presensi').filter(p => p.tgl === today() && mySiswa.some(s => s.nis === p.siswa));
+    const hadirToday = presToday.filter(p => p.st === 'Hadir').length;
+
+    const heroGuru = el('div', { class: 'unit-hero' },
+      el('div', { style: 'display:flex;gap:14px;align-items:center' },
+        el('img', {
+          src: guruObj.foto || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" rx="32" fill="%23ffffff"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" font-size="28">👨‍🏫</text></svg>',
+          style: 'width:62px;height:62px;border-radius:50%;object-fit:cover;border:3px solid #fff;background:#fff'
+        }),
+        el('div', {},
+          el('div', { style: 'font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;opacity:.9' }, `RUANG KERJA GURU • ${U.nama}`),
+          el('h2', {}, namaGuru),
+          el('p', {}, `Jabatan/Bidang: ${guruObj.tugas || guruObj.mapel || 'Guru Rombel'} • Rombel Diampu: ${myRombelNames.join(', ') || '-'}`)
+        )
+      ),
+      el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' },
+        el('button', { class: 'btn', onclick: () => { view = 'guruform'; render(false); } }, '📝 Input Nilai & Materi Rombel'),
+        el('button', { class: 'btn', onclick: () => { view = 'biodata'; render(false); } }, '🪪 Biodata & Foto Saya')
+      )
+    );
+
+    const cardsGuru = el('div', { class: 'cards' },
+      el('div', { class: 'card' }, el('b', {}, myRombels.length), el('span', {}, 'Rombel Tanggung Jawab')),
+      el('div', { class: 'card' }, el('b', {}, mySiswa.length), el('span', {}, 'Total Siswa Binaan')),
+      el('div', { class: 'card' }, el('b', {}, `${hadirToday}/${mySiswa.length}`), el('span', {}, 'Siswa Hadir Hari Ini')),
+      el('div', { class: 'card' }, el('b', {}, myJadwal.length), el('span', {}, 'Jadwal Mengajar Saya'))
+    );
+
+    const jadwalBox = el('div', { class: 'paper' },
+      el('h3', { style: 'margin:0 0 10px;color:var(--pri)' }, '📅 Jadwal Mengajar & Materi Saya'),
+      el('div', { class: 'tw' }, myJadwal.length ? el('table', {},
+        el('thead', {}, el('tr', {}, ['Hari', 'Jam', 'Rombel', 'Mata Pelajaran / Materi'].map(h => el('th', {}, h)))),
+        el('tbody', {}, myJadwal.map(j => el('tr', {},
+          el('td', {}, el('b', {}, j.hari || '-')),
+          el('td', {}, j.jam || '-'),
+          el('td', {}, el('span', { class: 'badge' }, j.kelas || '-')),
+          el('td', {}, j.mapel || '-')
+        )))
+      ) : el('div', { class: 'empty' }, 'Belum ada jadwal mengajar khusus yang terdaftar atas nama Anda.'))
+    );
+
+    return [
+      heroGuru,
+      cardsGuru,
+      renderRealtimeAttendanceBox(),
+      jadwalBox
+    ];
+  }
+
+  function renderSiswaPersonalDashboard() {
+    const U = getUnitCfg(activeUnitId);
+    const namaUser = (SESSION && SESSION.nama) ? SESSION.nama : '';
+    // Cocokkan data siswa berdasarkan NIS/kode akses atau nama
+    const sisObj = byUnit('siswa').find(s =>
+      (SESSION && SESSION.nis && String(s.nis) === String(SESSION.nis)) ||
+      (s.nama || '').trim().toLowerCase() === namaUser.trim().toLowerCase()
+    ) || byUnit('siswa')[0];
+
+    if (!sisObj) {
+      return [el('div', { class: 'empty' }, 'Data profil siswa belum terhubung ke akun ini. Hubungi Admin Lembaga.')];
+    }
+
+    const targets = getCombinedTargetsForRombel(sisObj.kelas);
+    const capaianList = byUnit('capaian_siswa').filter(c => c.nis === sisObj.nis && c.tuntas);
+    const doneCount = targets.filter(t => capaianList.some(c => c.targetId === t.id)).length;
+    const pctCapaian = targets.length ? (doneCount / targets.length) * 100 : 0;
+
+    const myPresensi = byUnit('presensi').filter(p => p.siswa === sisObj.nis).sort((a, b) => (b.tgl || '').localeCompare(a.tgl || ''));
+    const jmlHadir = myPresensi.filter(p => p.st === 'Hadir').length;
+    const jmlSakitIzin = myPresensi.filter(p => p.st === 'Sakit' || p.st === 'Izin').length;
+    const jmlAlpa = myPresensi.filter(p => p.st === 'Alpa').length;
+
+    const myNilai = byUnit('nilai').filter(n => n.nis === sisObj.nis);
+    const rataNilai = myNilai.length ? (myNilai.reduce((a, b) => a + num(b.nilai), 0) / myNilai.length) : 0;
+
+    const heroSiswa = el('div', { class: 'unit-hero' },
+      el('div', { style: 'display:flex;gap:14px;align-items:center' },
+        el('img', {
+          src: sisObj.foto || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" rx="32" fill="%23ffffff"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" font-size="28">🎒</text></svg>',
+          style: 'width:62px;height:62px;border-radius:50%;object-fit:cover;border:3px solid #fff;background:#fff'
+        }),
+        el('div', {},
+          el('div', { style: 'font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;opacity:.9' }, `PORTAL SISWA / SANTRI • ${U.nama}`),
+          el('h2', {}, sisObj.nama),
+          el('p', {}, `NIS: ${sisObj.nis} • Rombel / Kelas: ${sisObj.kelas || '-'}`)
+        )
+      ),
+      el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' },
+        el('button', { class: 'btn', onclick: () => { view = 'biodata'; render(false); } }, '🪪 Biodata & Foto Profil Saya')
+      )
+    );
+
+    const cardsSiswa = el('div', { class: 'cards' },
+      el('div', { class: 'card' }, el('b', {}, pctCapaian.toFixed(1) + '%'), el('span', {}, `Capaian Materi (${doneCount}/${targets.length})`)),
+      el('div', { class: 'card' }, el('b', {}, rataNilai.toFixed(1)), el('span', {}, 'Rata-Rata Nilai Evaluasi')),
+      el('div', { class: 'card' }, el('b', {}, jmlHadir), el('span', {}, 'Total Kehadiran (Hadir)')),
+      el('div', { class: 'card' }, el('b', {}, `${jmlSakitIzin} / ${jmlAlpa}`), el('span', {}, 'Sakit+Izin / Alpa'))
+    );
+
+    const clsBar = pctCapaian >= U.targetMateriPct ? 'ok' : (pctCapaian >= U.targetMateriPct - 15 ? 'warn' : 'dan');
+    const progresBox = el('div', { class: 'chart-box' },
+      el('div', { class: 'chart-title' },
+        el('span', {}, '📊 Grafik Capaian Pembelajaran & 29 Karakter Luhur Saya'),
+        el('span', { class: 'badge' }, `Standar Lembaga: ${U.targetMateriPct}%`)
+      ),
+      el('div', { class: 'bar-row', style: 'margin:10px 0 14px' },
+        el('div', { class: 'bar-head' },
+          el('span', {}, `Ketuntasan Keseluruhan (${doneCount} dari ${targets.length} target)`),
+          el('span', { style: 'color:var(--pri)' }, pctCapaian.toFixed(1) + '%')
+        ),
+        el('div', { class: 'bar-track' }, el('div', { class: 'bar-fill ' + clsBar, style: `width:${Math.min(100, pctCapaian).toFixed(1)}%` }))
+      ),
+      targets.length ? el('div', { class: 'tw' }, el('table', {},
+        el('thead', {}, el('tr', {}, ['Kategori', 'Target Pembelajaran / Karakter', 'Indikator', 'Status Saya'].map(h => el('th', {}, h)))),
+        el('tbody', {}, targets.map(t => {
+          const ok = capaianList.some(c => c.targetId === t.id);
+          return el('tr', {},
+            el('td', {}, el('span', { class: 'badge' }, t.sumber === '29 Karakter Luhur' ? '🌟 29 Karakter' : t.kategori)),
+            el('td', {}, el('b', {}, t.judul)),
+            el('td', {}, t.indikator || '-'),
+            el('td', {}, el('span', { class: 'badge ' + (ok ? 'ok' : 'warn') }, ok ? '✅ Tuntas' : '⏳ Proses'))
+          );
+        }))
+      )) : el('div', { class: 'empty' }, 'Belum ada target pembelajaran pada rombel Anda.')
+    );
+
+    const nilaiAndPresensi = el('div', { class: 'grid-2' },
+      el('div', { class: 'paper' },
+        el('h3', { style: 'margin:0 0 10px;color:var(--pri)' }, '📝 Daftar Nilai & Evaluasi Saya'),
+        el('div', { class: 'tw' }, myNilai.length ? el('table', {},
+          el('thead', {}, el('tr', {}, ['Mata Pelajaran / Materi', 'Nilai', 'Status', 'Catatan Guru'].map(h => el('th', {}, h)))),
+          el('tbody', {}, myNilai.map(n => el('tr', {},
+            el('td', {}, el('b', {}, n.mapel)),
+            el('td', { class: 'n' }, el('b', {}, n.nilai)),
+            el('td', {}, el('span', { class: 'badge ' + (n.statusTuntas === 'Tuntas' ? 'ok' : 'warn') }, n.statusTuntas || '-')),
+            el('td', {}, n.ket || '-')
+          )))
+        ) : el('div', { class: 'empty' }, 'Belum ada nilai evaluasi yang diinput guru.'))
+      ),
+      el('div', { class: 'paper' },
+        el('h3', { style: 'margin:0 0 10px;color:var(--pri)' }, '⏱️ Riwayat Kehadiran Saya'),
+        el('div', { class: 'tw' }, myPresensi.length ? el('table', {},
+          el('thead', {}, el('tr', {}, ['Tanggal', 'Status', 'Keterangan / Metode'].map(h => el('th', {}, h)))),
+          el('tbody', {}, myPresensi.slice(0, 15).map(p => el('tr', {},
+            el('td', {}, p.tgl || '-'),
+            el('td', {}, el('span', { class: 'badge ' + (p.st === 'Hadir' ? 'ok' : 'warn') }, p.st)),
+            el('td', {}, p.ket || p.metode || '-')
+          )))
+        ) : el('div', { class: 'empty' }, 'Belum ada catatan kehadiran.'))
+      )
+    );
+
+    return [heroSiswa, cardsSiswa, progresBox, nilaiAndPresensi];
+  }
  // ==========================================================================
   // INTERCEPTOR RENDER UTAMA (KUNCI ISOLASI LEMBAGA & PEMISAH MENU PUSAT)
   // ==========================================================================
@@ -3654,7 +3819,42 @@ render();
           }
         }
 
-        if (mainBody) {
+        // JIKA LOGIN SEBAGAI GURU: Tampilkan sidebar ringkas & Dashboard Pribadi Guru
+        if (role === 'guru') {
+          const saGuru = document.querySelector('#nav .nav-scroll');
+          if (saGuru) {
+            saGuru.replaceChildren(
+              el('h2', {}, 'RUANG KERJA GURU'),
+              el('button', { type: 'button', class: 'nav-btn' + (view === 'dash' ? ' on' : ''), onclick: () => { view = 'dash'; render(false); } }, '🏠 Beranda & Absensi Rombel'),
+              el('button', { type: 'button', class: 'nav-btn' + (view === 'guruform' ? ' on' : ''), onclick: () => { view = 'guruform'; render(false); } }, '📝 Input Materi & Nilai Rombel'),
+              el('button', { type: 'button', class: 'nav-btn' + (view === 'karakter29' ? ' on' : ''), onclick: () => { view = 'karakter29'; render(false); } }, '🌟 29 Karakter Luhur'),
+              el('button', { type: 'button', class: 'nav-btn' + (view === 'biodata' ? ' on' : ''), onclick: () => { view = 'biodata'; render(false); } }, '🪪 Biodata & Foto Saya')
+            );
+          }
+          if (mainBody) {
+            if (view === 'guruform') mainBody.replaceChildren(...renderGuruRombelFormView());
+            else if (view === 'karakter29') mainBody.replaceChildren(...renderKarakter29View());
+            else if (view === 'biodata') mainBody.replaceChildren(...renderBiodataLengkapView());
+            else mainBody.replaceChildren(...renderGuruPersonalDashboard());
+          }
+        }
+        // JIKA LOGIN SEBAGAI SISWA / WALI: Tampilkan sidebar ringkas & Portal Pribadi Siswa
+        else if (role === 'siswa' || role === 'wali') {
+          const saSiswa = document.querySelector('#nav .nav-scroll');
+          if (saSiswa) {
+            saSiswa.replaceChildren(
+              el('h2', {}, 'PORTAL SISWA / SANTRI'),
+              el('button', { type: 'button', class: 'nav-btn' + (view === 'dash' ? ' on' : ''), onclick: () => { view = 'dash'; render(false); } }, '🏠 Beranda & Capaian Saya'),
+              el('button', { type: 'button', class: 'nav-btn' + (view === 'biodata' ? ' on' : ''), onclick: () => { view = 'biodata'; render(false); } }, '🪪 Biodata & Foto Saya')
+            );
+          }
+          if (mainBody) {
+            if (view === 'biodata') mainBody.replaceChildren(...renderBiodataLengkapView());
+            else mainBody.replaceChildren(...renderSiswaPersonalDashboard());
+          }
+        }
+        // JIKA ADMIN LEMBAGA / SUPERADMIN DI DALAM LEMBAGA: Tampilkan Dashboard Lembaga Lengkap
+        else if (mainBody) {
           if (view === 'dash') mainBody.replaceChildren(...renderLembagaDashboard());
           else if (view === 'karakter29') mainBody.replaceChildren(...renderKarakter29View());
           else if (view === 'targetmateri') mainBody.replaceChildren(...renderEditableTargetMateriView());
@@ -3663,8 +3863,6 @@ render();
           else if (view === 'absen') {
             mainBody.prepend(renderRealtimeAttendanceBox());
           }
-        }
-      }
 
       const navBoxAfter = document.querySelector('#nav .nav-scroll') || document.getElementById('nav');
       if (navBoxAfter && savedSidebarScroll > 0) navBoxAfter.scrollTop = savedSidebarScroll;
