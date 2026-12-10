@@ -3861,15 +3861,17 @@ render();
           else if (view === 'guruform') mainBody.replaceChildren(...renderGuruRombelFormView());
           else if (view === 'biodata') mainBody.replaceChildren(...renderBiodataLengkapView());
           else if (view === 'absen') {
-            mainBody.prepend(renderRealtimeAttendanceBox());
-          }
+          mainBody.prepend(renderRealtimeAttendanceBox());
+        }
+      }
+    }
 
-      const navBoxAfter = document.querySelector('#nav .nav-scroll') || document.getElementById('nav');
-      if (navBoxAfter && savedSidebarScroll > 0) navBoxAfter.scrollTop = savedSidebarScroll;
-    };
+    const navBoxAfter = document.querySelector('#nav .nav-scroll') || document.getElementById('nav');
+    if (navBoxAfter && savedSidebarScroll > 0) navBoxAfter.scrollTop = savedSidebarScroll;
+  };
 
-    if (typeof ROLE === 'function' && ROLE()) window.render(true);
-  }
+  if (typeof ROLE === 'function' && ROLE()) window.render(true);
+}
 })();
 </script>
 </body>
