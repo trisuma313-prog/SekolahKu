@@ -2276,59 +2276,81 @@ render();
 </body>
 <script>
 // ============================================================================
-// EKSTENSI MODULAR AYONGAJI:
-// 1. Pemisah Mode Pusat (Simpel) vs Mode Lembaga (Menu Lengkap + Tombol Buka)
-// 2. Isolasi Data Ketat Per Lembaga (Anti-Bentrok)
-// 3. Dashboard Lembaga Lengkap + Bagan Capaian Persentase (Rombel & Individu)
-// 4. Evaluasi Kegiatan Harian / Mingguan / Bulanan Sesuai Jadwal Masuk
-// 5. Penahan Posisi Scroll Sidebar Kiri
+// EKSTENSI MODULAR AYONGAJI V2:
+// 1. Mode Pusat (Simpel) vs Mode Lembaga (Menu Lengkap + Tombol Buka)
+// 2. Kontrol Daftar Hadir Real-Time Pegawai/Pengurus & Siswa
+// 3. Menu "29 KARAKTER LUHUR" Editable & Tersimpan per Lembaga + Target Belajar
+// 4. Manajemen Target Materi Per Rombel (100% Editable & Auto-Save Database)
+// 5. Bagan Capaian Persentase Per Rombel & Per Individu Siswa
 // ============================================================================
 (function () {
   let inUnitMode = sessionStorage.getItem('AYONGAJI_IN_UNIT') === '1';
   let savedSidebarScroll = 0;
+  let selectedRombelChart = '';
+  let evalPeriode = 'harian';
+  let absenTab = 'siswa';
+  let absenTgl = today();
+  let absenKelas = '';
+  let tmRombelSel = '';
 
   function setUnitMode(val) {
     inUnitMode = !!val;
     sessionStorage.setItem('AYONGAJI_IN_UNIT', inUnitMode ? '1' : '0');
   }
 
-  // Pastikan data lama yang belum memiliki unitId terikat ke lembaga pertama agar tidak bentrok
+  function unitsList() {
+    return (typeof D !== 'undefined' && Array.isArray(D.unit)) ? D.unit : [];
+  }
+
+  function byUnit(k) {
+    const arr = (typeof D !== 'undefined' && Array.isArray(D[k])) ? D[k] : [];
+    return arr.filter(x => x && x.unitId === activeUnitId);
+  }
+
+  function persistAll(modulName) {
+    if (typeof saveStorage === 'function') {
+      saveStorage(modulName);
+    } else if (typeof localStorage !== 'undefined' && typeof STORE_KEY !== 'undefined') {
+      localStorage.setItem(STORE_KEY, JSON.stringify({ D, S }));
+    }
+  }
+
+  // Isolasi ketat data antar lembaga & inisialisasi tabel baru (29 Karakter Luhur & Presensi Pegawai)
   function ensureStrictIsolation() {
     if (typeof D === 'undefined' || !D.unit || !D.unit.length) return;
     const defaultId = D.unit[0].id;
     const scopedKeys = [
       'siswa', 'guru', 'kelas', 'mapel', 'jadwal', 'target_materi', 'capaian_siswa',
       'presensi', 'presensi_guru', 'nilai', 'bayar', 'kas', 'kegiatan',
-      'pelanggaran', 'prestasi', 'aduan', 'surat', 'ppdb', 'tahfidz'
+      'pelanggaran', 'prestasi', 'aduan', 'surat', 'ppdb', 'karakter29'
     ];
     let changed = false;
     scopedKeys.forEach(k => {
-      if (Array.isArray(D[k])) {
-        D[k].forEach(item => {
-          if (item && !item.unitId) {
-            item.unitId = defaultId;
-            changed = true;
-          }
-        });
-      }
+      if (!Array.isArray(D[k])) { D[k] = []; changed = true; }
+      D[k].forEach(item => {
+        if (item && !item.unitId) {
+          item.unitId = defaultId;
+          changed = true;
+        }
+      });
     });
-    if (changed && typeof localStorage !== 'undefined' && typeof STORE_KEY !== 'undefined') {
+
+    // Contoh awal 29 Karakter Luhur jika lembaga aktif belum punya data sama sekali
+    if (!D.karakter29.some(x => x.unitId === activeUnitId)) {
+      const klsDefault = (byUnit('kelas')[0] && byUnit('kelas')[0].nama) || 'Semua Rombel';
+      D.karakter29.push(
+        { id: uid(), unitId: activeUnitId, rombel: klsDefault, karakter: 'Rukun, Kompak & Kerjasama yang Baik', indikator: 'Membiasakan tolong-menolong & menjaga kerukunan antar teman', targetPct: 90, aktif: 'Ya', _t: Date.now() },
+        { id: uid(), unitId: activeUnitId, rombel: klsDefault, karakter: 'Jujur, Amanah & Mujhid Muzhid', indikator: 'Berkata jujur dan disiplin menjalankan tugas ibadah/belajar', targetPct: 90, aktif: 'Ya', _t: Date.now() }
+      );
+      changed = true;
+    }
+
+    if (changed) {
       localStorage.setItem(STORE_KEY, JSON.stringify({ D, S }));
     }
   }
 
-  // Ambil daftar lembaga dengan fallback aman
-  function unitsList() {
-    return (typeof D !== 'undefined' && Array.isArray(D.unit)) ? D.unit : [];
-  }
-
-  // Filter data khusus lembaga yang sedang dibuka
-  function byUnit(k) {
-    const arr = (typeof D !== 'undefined' && Array.isArray(D[k])) ? D[k] : [];
-    return arr.filter(x => x && x.unitId === activeUnitId);
-  }
-
-  // Tambahkan CSS khusus Bagan Persentase & Mode Pusat
+  // CSS Tambahan
   const extraStyle = document.createElement('style');
   extraStyle.textContent = `
     .chart-box{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:var(--sh)}
@@ -2345,71 +2367,439 @@ render();
     .unit-hero{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;border-radius:16px;padding:18px 20px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
     .unit-hero h2{margin:0;font-size:20px;color:#fff}
     .unit-hero p{margin:3px 0 0;font-size:12.5px;opacity:.92}
+    .rt-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:#dcfce7;color:#15803d;font-size:11.5px;font-weight:700}
+    .rt-pulse{width:8px;height:8px;border-radius:50%;background:#16a34a;animation:pulseDot 1.4s infinite}
+    @keyframes pulseDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.3)}}
   `;
   document.head.appendChild(extraStyle);
 
-  // Tampilan Dashboard Pusat (Simpel: Daftar Lembaga & Ringkasan Global)
+  // Gabungkan Target Materi Kurikulum + Target 29 Karakter Luhur untuk Rombel tertentu
+  function getCombinedTargetsForRombel(rombelNama) {
+    const materi = byUnit('target_materi')
+      .filter(m => !rombelNama || m.kelas === rombelNama || m.kelas === 'Semua Rombel')
+      .map(m => ({
+        id: m.id,
+        sumber: 'Materi',
+        kategori: m.mapel || 'Kurikulum',
+        judul: m.judul,
+        indikator: m.ket || '-',
+        targetPct: num(m.targetPct) || getUnitCfg(activeUnitId).targetMateriPct
+      }));
+
+    const kar29 = byUnit('karakter29')
+      .filter(k => k.aktif !== 'Tidak' && (!rombelNama || !k.rombel || k.rombel === 'Semua Rombel' || k.rombel === rombelNama))
+      .map(k => ({
+        id: 'k29_' + k.id,
+        sumber: '29 Karakter Luhur',
+        kategori: '29 Karakter Luhur',
+        judul: k.karakter,
+        indikator: k.indikator || '-',
+        targetPct: num(k.targetPct) || getUnitCfg(activeUnitId).targetMateriPct
+      }));
+
+    return [...materi, ...kar29];
+  }
+
+  // ==========================================================================
+  // KOMPONEN KONTROL DAFTAR HADIR REAL-TIME PEGAWAI/PENGURUS & SISWA
+  // ==========================================================================
+  function renderRealtimeAttendanceBox() {
+    const uId = activeUnitId;
+    const kelasList = byUnit('kelas');
+    if (!absenKelas && kelasList.length) absenKelas = kelasList[0].nama;
+    if (absenKelas && !kelasList.some(k => k.nama === absenKelas) && kelasList.length) absenKelas = kelasList[0].nama;
+
+    const guruAktif = byUnit('guru').filter(g => g.aktif === 'Aktif');
+    const siswaAktif = byUnit('siswa').filter(s => s.status === 'Aktif' && (!absenKelas || s.kelas === absenKelas));
+
+    const presGuruToday = byUnit('presensi_guru').filter(p => p.tgl === absenTgl);
+    const presSiswaToday = byUnit('presensi').filter(p => p.tgl === absenTgl);
+
+    const setStatusGuru = (guruObj, st) => {
+      const recId = `${uId}_G_${absenTgl}_${guruObj.id}`;
+      const idx = D.presensi_guru.findIndex(x => x.id === recId);
+      const row = {
+        id: recId, unitId: uId, tgl: absenTgl, guruId: guruObj.id,
+        nama: guruObj.nama, jabatan: guruObj.tugas || guruObj.sts || '-',
+        st, jam: nowTime(), _t: Date.now()
+      };
+      if (idx < 0) D.presensi_guru.push(row); else D.presensi_guru[idx] = row;
+      persistAll('presensi_guru');
+      toast(`✅ Kehadiran Pegawai/Guru: ${guruObj.nama} → ${st} (${row.jam})`);
+      render(true);
+    };
+
+    const setStatusSiswa = (sisObj, st) => {
+      const recId = `${uId}_${absenTgl}_${sisObj.nis}`;
+      const idx = D.presensi.findIndex(x => x.id === recId);
+      const row = {
+        id: recId, unitId: uId, tgl: absenTgl, siswa: sisObj.nis,
+        st, ket: `Real-time (${nowTime()} WIB)`, _t: Date.now()
+      };
+      if (idx < 0) D.presensi.push(row); else D.presensi[idx] = row;
+      persistAll('presensi');
+      toast(`✅ Kehadiran Siswa: ${sisObj.nama} → ${st} (${nowTime()})`);
+      render(true);
+    };
+
+    const gHadir = guruAktif.filter(g => (presGuruToday.find(p => p.guruId === g.id) || {}).st === 'Hadir').length;
+    const sHadir = siswaAktif.filter(s => (presSiswaToday.find(p => p.siswa === s.nis) || {}).st === 'Hadir').length;
+
+    const tabBtns = el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px' },
+      el('button', {
+        class: 'btn s ' + (absenTab === 'siswa' ? '' : 'o'),
+        onclick: () => { absenTab = 'siswa'; render(true); }
+      }, `🎒 Daftar Hadir Siswa (${sHadir}/${siswaAktif.length} Hadir)`),
+      el('button', {
+        class: 'btn s ' + (absenTab === 'pegawai' ? '' : 'o'),
+        onclick: () => { absenTab = 'pegawai'; render(true); }
+      }, `👨‍🏫 Daftar Hadir Pegawai & Pengurus (${gHadir}/${guruAktif.length} Hadir)`),
+      el('input', {
+        type: 'date', value: absenTgl, style: 'max-width:160px;padding:5px 8px;font-size:12.5px',
+        onchange: e => { absenTgl = e.target.value || today(); render(true); }
+      }),
+      absenTab === 'siswa' && kelasList.length ? (() => {
+        const sel = el('select', {
+          style: 'max-width:180px;padding:5px 8px;font-size:12.5px',
+          onchange: e => { absenKelas = e.target.value; render(true); }
+        }, kelasList.map(k => el('option', { value: k.nama }, 'Rombel: ' + k.nama)));
+        sel.value = absenKelas;
+        return sel;
+      })() : null,
+      el('button', {
+        class: 'btn o s',
+        onclick: () => {
+          if (absenTab === 'pegawai') guruAktif.forEach(g => setStatusGuru(g, 'Hadir'));
+          else siswaAktif.forEach(s => setStatusSiswa(s, 'Hadir'));
+        }
+      }, '☑️ Tandai Semua Hadir')
+    );
+
+    let tableContent;
+    if (absenTab === 'pegawai') {
+      tableContent = guruAktif.length ? el('div', { class: 'tw' }, el('table', {},
+        el('thead', {}, el('tr', {}, ['Nama Pegawai / Pengurus', 'Jabatan / Bidang', 'Status Real-Time', 'Jam Tercatat'].map(h => el('th', {}, h)))),
+        el('tbody', {}, guruAktif.map(g => {
+          const rec = presGuruToday.find(p => p.guruId === g.id);
+          const cur = rec ? rec.st : '';
+          return el('tr', {},
+            el('td', {}, el('b', {}, g.nama)),
+            el('td', {}, g.tugas || g.mapel || '-'),
+            el('td', {}, el('div', { class: 'chk-group' }, ['Hadir', 'Sakit', 'Izin', 'Alpa'].map(opt =>
+              el('button', {
+                type: 'button',
+                class: 'chk-pill' + (cur === opt ? ' on-' + opt : ''),
+                onclick: () => setStatusGuru(g, opt)
+              }, (cur === opt ? '☑ ' : '☐ ') + opt)
+            ))),
+            el('td', {}, rec ? el('span', { class: 'badge ok' }, `${rec.jam} WIB`) : el('small', { style: 'color:var(--mut)' }, 'Belum absen'))
+          );
+        }))
+      )) : el('div', { class: 'empty' }, 'Belum ada data Pegawai/Pengurus aktif di lembaga ini.');
+    } else {
+      tableContent = siswaAktif.length ? el('div', { class: 'tw' }, el('table', {},
+        el('thead', {}, el('tr', {}, ['NIS', 'Nama Siswa / Santri', 'Status Kehadiran Real-Time', 'Waktu'].map(h => el('th', {}, h)))),
+        el('tbody', {}, siswaAktif.map(s => {
+          const rec = presSiswaToday.find(p => p.siswa === s.nis);
+          const cur = rec ? rec.st : '';
+          return el('tr', {},
+            el('td', {}, s.nis),
+            el('td', {}, el('b', {}, s.nama), el('small', { style: 'display:block;color:var(--mut)' }, 'Rombel: ' + (s.kelas || '-'))),
+            el('td', {}, el('div', { class: 'chk-group' }, ['Hadir', 'Sakit', 'Izin', 'Alpa'].map(opt =>
+              el('button', {
+                type: 'button',
+                class: 'chk-pill' + (cur === opt ? ' on-' + opt : ''),
+                onclick: () => setStatusSiswa(s, opt)
+              }, (cur === opt ? '☑ ' : '☐ ') + opt)
+            ))),
+            el('td', {}, rec ? el('span', { class: 'badge ok' }, rec.ket || 'Hadir') : el('small', { style: 'color:var(--mut)' }, 'Belum absen'))
+          );
+        }))
+      )) : el('div', { class: 'empty' }, 'Belum ada siswa aktif pada rombel ini.');
+    }
+
+    return el('div', { class: 'paper' },
+      el('div', { style: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px' },
+        el('h3', { style: 'margin:0;color:var(--pri)' }, '⏱️ Kontrol Daftar Hadir Real-Time (Pegawai/Pengurus & Siswa)'),
+        el('span', { class: 'rt-badge' }, el('span', { class: 'rt-pulse' }), 'LIVE • Tersimpan Otomatis ke Database')
+      ),
+      tabBtns,
+      tableContent
+    );
+  }
+  // ==========================================================================
+  // HALAMAN KHUSUS: "🌟 29 KARAKTER LUHUR" (EDITABLE & TERHUBUNG KE TARGET)
+  // ==========================================================================
+  function renderKarakter29View() {
+    const U = getUnitCfg(activeUnitId);
+    const kelasOpts = ['Semua Rombel', ...byUnit('kelas').map(k => k.nama)];
+    const list = byUnit('karakter29').sort((a, b) => (b._t || 0) - (a._t || 0));
+
+    const openModalK29 = (item) => {
+      const inpRombel = el('select', {}, kelasOpts.map(k => el('option', { value: k }, k)));
+      inpRombel.value = (item && item.rombel) || 'Semua Rombel';
+      const inpKar = el('input', { value: (item && item.karakter) || '', placeholder: 'Contoh: Rukun, Kompak, Kerjasama yang Baik, Jujur, Amanah...' });
+      const inpInd = el('textarea', { rows: 2, placeholder: 'Indikator pembiasaan atau target capaian karakter...' });
+      inpInd.value = (item && item.indikator) || '';
+      const inpPct = el('input', { type: 'number', min: 1, max: 100, value: (item && item.targetPct) || U.targetMateriPct || 85 });
+      const inpAktif = el('select', {}, ['Ya', 'Tidak'].map(o => el('option', { value: o }, o)));
+      inpAktif.value = (item && item.aktif) || 'Ya';
+
+      $('#box').replaceChildren(
+        el('h3', { style: 'margin:0 0 12px;color:var(--pri)' }, item ? '✏️ Edit Target 29 Karakter Luhur' : '+ Tambah Target 29 Karakter Luhur'),
+        el('div', { class: 'fg' },
+          el('div', {}, el('label', {}, 'Berlaku untuk Rombel'), inpRombel),
+          el('div', {}, el('label', {}, 'Target Pencapaian (%)'), inpPct),
+          el('div', { class: 'w' }, el('label', {}, 'Nama Karakter Luhur / Materi Pembinaan'), inpKar),
+          el('div', { class: 'w' }, el('label', {}, 'Indikator / Keterangan Target'), inpInd),
+          el('div', {}, el('label', {}, 'Masukkan ke Target Pembelajaran Siswa?'), inpAktif)
+        ),
+        el('div', { style: 'display:flex;gap:8px;margin-top:16px;justify-content:flex-end' },
+          el('button', { class: 'btn o', onclick: closeM }, 'Batal'),
+          el('button', {
+            class: 'btn',
+            onclick: () => {
+              if (!inpKar.value.trim()) { toast('Nama Karakter Luhur wajib diisi.'); return; }
+              const rec = {
+                id: item ? item.id : uid(),
+                unitId: activeUnitId,
+                rombel: inpRombel.value,
+                karakter: inpKar.value.trim(),
+                indikator: inpInd.value.trim(),
+                targetPct: Math.min(100, Math.max(1, num(inpPct.value))),
+                aktif: inpAktif.value,
+                _t: Date.now()
+              };
+              const idx = D.karakter29.findIndex(x => x.id === rec.id);
+              if (idx < 0) D.karakter29.push(rec); else D.karakter29[idx] = rec;
+              persistAll('karakter29');
+              closeM();
+              toast('✅ Target 29 Karakter Luhur tersimpan ke database lembaga!');
+              render(true);
+            }
+          }, '💾 Simpan ke Database')
+        )
+      );
+      $('#modal').style.display = 'flex';
+    };
+
+    return [
+      el('div', { class: 'top' },
+        el('h2', {}, `🌟 29 KARAKTER LUHUR (${U.nama})`),
+        el('button', { class: 'btn', onclick: () => openModalK29(null) }, '+ Tambah Target 29 Karakter Luhur')
+      ),
+      el('p', { class: 'sub' }, 'Input dan kelola target pembinaan 29 Karakter Luhur khusus untuk sekolah/madrasah ini. Setiap item otomatis masuk sebagai tambahan target pencapaian siswa & bagan evaluasi.'),
+      el('div', { class: 'tw' }, list.length ? el('table', {},
+        el('thead', {}, el('tr', {}, ['Rombel', '29 Karakter Luhur', 'Indikator Capaian', 'Target (%)', 'Masuk Target Belajar', 'Aksi'].map(h => el('th', {}, h)))),
+        el('tbody', {}, list.map(k => el('tr', {},
+          el('td', {}, el('span', { class: 'badge' }, k.rombel || 'Semua Rombel')),
+          el('td', {}, el('b', {}, k.karakter)),
+          el('td', {}, k.indikator || '-'),
+          el('td', { class: 'n' }, (k.targetPct || U.targetMateriPct) + '%'),
+          el('td', {}, el('span', { class: 'badge ' + (k.aktif !== 'Tidak' ? 'ok' : 'warn') }, k.aktif !== 'Tidak' ? 'Ya (Aktif)' : 'Tidak')),
+          el('td', {},
+            el('button', { class: 'btn o s', onclick: () => openModalK29(k) }, '✏️ Edit'), ' ',
+            el('button', {
+              class: 'btn d s',
+              onclick: () => {
+                D.karakter29 = D.karakter29.filter(x => x.id !== k.id);
+                persistAll('karakter29');
+                toast('Item 29 Karakter Luhur dihapus.');
+                render(true);
+              }
+            }, 'Hapus')
+          )
+        )))
+      ) : el('div', { class: 'empty' }, 'Belum ada data 29 Karakter Luhur di lembaga ini. Klik "+ Tambah Target 29 Karakter Luhur".'))
+    ];
+  }
+
+  // ==========================================================================
+  // HALAMAN KONTROL TARGET MATERI PER ROMBEL (100% EDITABLE + GABUNG 29 KARAKTER)
+  // ==========================================================================
+  function renderEditableTargetMateriView() {
+    const U = getUnitCfg(activeUnitId);
+    const kelasList = byUnit('kelas');
+    if (!tmRombelSel && kelasList.length) tmRombelSel = kelasList[0].nama;
+    if (tmRombelSel && !kelasList.some(k => k.nama === tmRombelSel) && kelasList.length) tmRombelSel = kelasList[0].nama;
+
+    const pickKls = el('select', {
+      style: 'max-width:220px',
+      onchange: e => { tmRombelSel = e.target.value; render(true); }
+    }, kelasList.map(k => el('option', { value: k.nama }, 'Rombel: ' + k.nama)));
+    pickKls.value = tmRombelSel;
+
+    const openModalMateri = (item) => {
+      const inpKls = el('select', {}, kelasList.map(k => el('option', { value: k.nama }, k.nama)));
+      inpKls.value = (item && item.kelas) || tmRombelSel || (kelasList[0] && kelasList[0].nama) || '';
+      const inpMapel = el('input', { value: (item && item.mapel) || '', placeholder: 'Contoh: Tahfidz, Tilawati, Fiqih, Matematika...' });
+      const inpJudul = el('input', { value: (item && item.judul) || '', placeholder: 'Judul Target Pembelajaran / Materi' });
+      const inpKet = el('textarea', { rows: 2, placeholder: 'Indikator keberhasilan belajar...' });
+      inpKet.value = (item && item.ket) || '';
+      const inpPct = el('input', { type: 'number', min: 1, max: 100, value: (item && item.targetPct) || U.targetMateriPct || 80 });
+
+      $('#box').replaceChildren(
+        el('h3', { style: 'margin:0 0 12px;color:var(--pri)' }, item ? '✏️ Edit Target Materi Rombel' : '+ Tambah Target Materi Rombel'),
+        el('div', { class: 'fg' },
+          el('div', {}, el('label', {}, 'Rombel / Kelas Tujuan'), inpKls),
+          el('div', {}, el('label', {}, 'Target Persentase (%)'), inpPct),
+          el('div', { class: 'w' }, el('label', {}, 'Mata Pelajaran / Bidang'), inpMapel),
+          el('div', { class: 'w' }, el('label', {}, 'Judul Target Pembelajaran / Materi'), inpJudul),
+          el('div', { class: 'w' }, el('label', {}, 'Indikator Pencapaian'), inpKet)
+        ),
+        el('div', { style: 'display:flex;gap:8px;margin-top:16px;justify-content:flex-end' },
+          el('button', { class: 'btn o', onclick: closeM }, 'Batal'),
+          el('button', {
+            class: 'btn',
+            onclick: () => {
+              if (!inpJudul.value.trim()) { toast('Judul target materi wajib diisi.'); return; }
+              const rec = {
+                id: item ? item.id : uid(),
+                unitId: activeUnitId,
+                kelas: inpKls.value,
+                mapel: inpMapel.value.trim() || 'Umum',
+                judul: inpJudul.value.trim(),
+                ket: inpKet.value.trim(),
+                targetPct: Math.min(100, Math.max(1, num(inpPct.value))),
+                _t: Date.now()
+              };
+              const idx = D.target_materi.findIndex(x => x.id === rec.id);
+              if (idx < 0) D.target_materi.push(rec); else D.target_materi[idx] = rec;
+              persistAll('target_materi');
+              closeM();
+              toast('✅ Target pembelajaran rombel berhasil disimpan!');
+              render(true);
+            }
+          }, '💾 Simpan Target Rombel')
+        )
+      );
+      $('#modal').style.display = 'flex';
+    };
+
+    const materiRombel = byUnit('target_materi').filter(m => !tmRombelSel || m.kelas === tmRombelSel);
+    const combinedTargets = getCombinedTargetsForRombel(tmRombelSel);
+    const siswaList = byUnit('siswa').filter(s => s.status === 'Aktif' && (!tmRombelSel || s.kelas === tmRombelSel)).sort((a, b) => a.nama.localeCompare(b.nama));
+
+    const isTuntas = (nis, targetId) => byUnit('capaian_siswa').some(c => c.nis === nis && c.targetId === targetId && c.tuntas);
+    const toggleTuntas = (nis, targetId) => {
+      const recId = `${activeUnitId}_${nis}_${targetId}`;
+      const cur = isTuntas(nis, targetId);
+      const idx = D.capaian_siswa.findIndex(x => x.id === recId);
+      const row = { id: recId, unitId: activeUnitId, nis, targetId, tuntas: !cur, tgl: today(), _t: Date.now() };
+      if (idx < 0) D.capaian_siswa.push(row); else D.capaian_siswa[idx] = row;
+      persistAll('capaian_siswa');
+      render(true);
+    };
+
+    return [
+      el('div', { class: 'top' },
+        el('h2', {}, `🎯 Target Pembelajaran Rombel & 29 Karakter Luhur (${U.nama})`),
+        kelasList.length ? pickKls : null,
+        el('button', { class: 'btn', onclick: () => openModalMateri(null) }, '+ Tambah Target Materi Rombel'),
+        el('button', { class: 'btn o', onclick: () => { view = 'karakter29'; render(false); } }, '🌟 Kelola 29 Karakter Luhur')
+      ),
+      el('p', { class: 'sub' }, 'Semua target pembelajaran/materi per rombel bersifat editable dan otomatis tersimpan ke database lembaga, tergabung dengan target 29 Karakter Luhur.'),
+
+      el('h3', { style: 'margin:10px 0 8px' }, `📚 Daftar Target Materi Rombel ${tmRombelSel || ''} (Editable)`),
+      el('div', { class: 'tw' }, materiRombel.length ? el('table', {},
+        el('thead', {}, el('tr', {}, ['Rombel', 'Bidang / Mapel', 'Judul Target Materi', 'Indikator', 'Target (%)', 'Aksi'].map(h => el('th', {}, h)))),
+        el('tbody', {}, materiRombel.map(m => el('tr', {},
+          el('td', {}, el('span', { class: 'badge' }, m.kelas)),
+          el('td', {}, m.mapel || '-'),
+          el('td', {}, el('b', {}, m.judul)),
+          el('td', {}, m.ket || '-'),
+          el('td', { class: 'n' }, (m.targetPct || U.targetMateriPct) + '%'),
+          el('td', {},
+            el('button', { class: 'btn o s', onclick: () => openModalMateri(m) }, '✏️ Edit'), ' ',
+            el('button', {
+              class: 'btn d s',
+              onclick: () => {
+                D.target_materi = D.target_materi.filter(x => x.id !== m.id);
+                persistAll('target_materi');
+                toast('Target materi dihapus.');
+                render(true);
+              }
+            }, 'Hapus')
+          )
+        )))
+      ) : el('div', { class: 'empty' }, 'Belum ada target materi khusus untuk rombel ini. Klik "+ Tambah Target Materi Rombel".')),
+
+      el('h3', { style: 'margin:18px 0 8px' }, `✅ Matriks Checklist Pencapaian Siswa (Materi Rombel + 29 Karakter Luhur)`),
+      el('div', { class: 'tw' }, (siswaList.length && combinedTargets.length) ? el('table', {},
+        el('thead', {}, el('tr', {},
+          el('th', {}, 'Nama Siswa'),
+          ...combinedTargets.map(t => el('th', { title: `${t.sumber}: ${t.judul}` }, `${t.sumber === '29 Karakter Luhur' ? '🌟 ' : ''}${t.judul.slice(0, 20)}${t.judul.length > 20 ? '...' : ''}`)),
+          el('th', {}, 'Capaian (%)')
+        )),
+        el('tbody', {}, siswaList.map(s => {
+          const done = combinedTargets.filter(t => isTuntas(s.nis, t.id)).length;
+          const pct = combinedTargets.length ? (done / combinedTargets.length) * 100 : 0;
+          return el('tr', {},
+            el('td', {}, el('b', {}, s.nama), el('small', { style: 'display:block;color:var(--mut)' }, `${done}/${combinedTargets.length} target tuntas`)),
+            ...combinedTargets.map(t => {
+              const ok = isTuntas(s.nis, t.id);
+              return el('td', {}, el('button', {
+                class: 'chk-pill' + (ok ? ' on-Hadir' : ''),
+                onclick: () => toggleTuntas(s.nis, t.id)
+              }, ok ? '☑ Tuntas' : '☐ Belum'));
+            }),
+            el('td', {}, el('span', { class: 'badge ' + (pct >= U.targetMateriPct ? 'ok' : 'warn') }, pct.toFixed(1) + '%'))
+          );
+        }))
+      ) : el('div', { class: 'empty' }, 'Pastikan data Siswa dan Target Pembelajaran pada rombel ini sudah terisi.'))
+    ];
+  }
+
+  // ==========================================================================
+  // DASHBOARD PUSAT (SIMPEL) VS DASHBOARD LEMBAGA (LENGKAP + REAL-TIME + BAGAN)
+  // ==========================================================================
   function renderPusatHome() {
     const units = unitsList();
     const totalSiswaAll = (D.siswa || []).filter(s => s.status === 'Aktif').length;
     const totalGuruAll = (D.guru || []).filter(g => g.aktif === 'Aktif').length;
     const totalRombelAll = (D.kelas || []).length;
 
-    const cards = el('div', { class: 'cards' },
-      el('div', { class: 'card' }, el('b', {}, units.length), el('span', {}, 'Total Sekolah / Madrasah')),
-      el('div', { class: 'card' }, el('b', {}, totalRombelAll), el('span', {}, 'Total Rombel / Kelas')),
-      el('div', { class: 'card' }, el('b', {}, totalSiswaAll), el('span', {}, 'Total Siswa / Santri Aktif')),
-      el('div', { class: 'card' }, el('b', {}, totalGuruAll), el('span', {}, 'Total Pengurus / Guru'))
-    );
-
-    const rows = units.map(u => {
-      const jmlRombel = (D.kelas || []).filter(k => k.unitId === u.id).length;
-      const jmlSiswa = (D.siswa || []).filter(s => s.unitId === u.id && s.status === 'Aktif').length;
-      const jmlGuru = (D.guru || []).filter(g => g.unitId === u.id && g.aktif === 'Aktif').length;
-
-      return el('tr', {},
-        el('td', {}, el('b', { style: 'color:var(--pri)' }, u.kode || '-')),
-        el('td', {}, el('b', {}, u.nama), el('small', { style: 'display:block;color:var(--mut)' }, u.alamat || '-')),
-        el('td', {}, el('span', { class: 'badge' }, u.jenjang || '-')),
-        el('td', {}, u.kepala || '-'),
-        el('td', { class: 'n' }, jmlRombel),
-        el('td', { class: 'n' }, jmlSiswa),
-        el('td', { class: 'n' }, jmlGuru),
-        el('td', {},
-          el('button', {
-            class: 'btn s',
-            onclick: () => {
-              activeUnitId = u.id;
-              setUnitMode(true);
-              view = 'dash';
-              if (typeof AB !== 'undefined') AB.kelas = '';
-              render(false);
-              toast('🏫 Membuka Dashboard: ' + u.nama);
-            }
-          }, '🏫 Buka Lembaga')
-        )
-      );
-    });
-
     return [
       el('p', { class: 'sub' }, 'Pilih dan klik tombol "Buka Lembaga" pada salah satu sekolah/madrasah untuk masuk ke ruang kerja khusus lembaga tersebut.'),
-      cards,
+      el('div', { class: 'cards' },
+        el('div', { class: 'card' }, el('b', {}, units.length), el('span', {}, 'Total Sekolah / Madrasah')),
+        el('div', { class: 'card' }, el('b', {}, totalRombelAll), el('span', {}, 'Total Rombel / Kelas')),
+        el('div', { class: 'card' }, el('b', {}, totalSiswaAll), el('span', {}, 'Total Siswa / Santri Aktif')),
+        el('div', { class: 'card' }, el('b', {}, totalGuruAll), el('span', {}, 'Total Pengurus / Guru'))
+      ),
       el('div', { class: 'paper' },
         el('div', { style: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px' },
           el('h3', { style: 'margin:0;color:var(--pri)' }, '🏫 Daftar Sekolah / Madrasah / Rombel Terdaftar'),
           el('button', { class: 'btn s', onclick: () => { view = 'unit'; render(false); } }, '+ Tambah / Kelola Lembaga')
         ),
         el('div', { class: 'tw' }, units.length ? el('table', {},
-          el('thead', {}, el('tr', {}, ['Kode', 'Nama Sekolah / Madrasah', 'Jenjang', 'Kepala / Pembina', 'Rombel', 'Siswa', 'Pengurus/Guru', 'Masuk'].map(h => el('th', {}, h)))),
-          el('tbody', {}, rows)
-        ) : el('div', { class: 'empty' }, 'Belum ada sekolah/madrasah terdaftar.'))
+          el('thead', {}, el('tr', {}, ['Kode', 'Nama Sekolah / Madrasah', 'Jenjang', 'Kepala / Pembina', 'Rombel', 'Siswa', 'Pegawai', 'Masuk'].map(h => el('th', {}, h)))),
+          el('tbody', {}, units.map(u => el('tr', {},
+            el('td', {}, el('b', { style: 'color:var(--pri)' }, u.kode || '-')),
+            el('td', {}, el('b', {}, u.nama), el('small', { style: 'display:block;color:var(--mut)' }, u.alamat || '-')),
+            el('td', {}, el('span', { class: 'badge' }, u.jenjang || '-')),
+            el('td', {}, u.kepala || '-'),
+            el('td', { class: 'n' }, (D.kelas || []).filter(k => k.unitId === u.id).length),
+            el('td', { class: 'n' }, (D.siswa || []).filter(s => s.unitId === u.id && s.status === 'Aktif').length),
+            el('td', { class: 'n' }, (D.guru || []).filter(g => g.unitId === u.id && g.aktif === 'Aktif').length),
+            el('td', {}, el('button', {
+              class: 'btn s',
+              onclick: () => {
+                activeUnitId = u.id;
+                setUnitMode(true);
+                view = 'dash';
+                absenKelas = '';
+                tmRombelSel = '';
+                selectedRombelChart = '';
+                render(false);
+                toast('🏫 Membuka Dashboard: ' + u.nama);
+              }
+            }, '🏫 Buka Lembaga'))
+          )))
+        ) : el('div', { class: 'empty' }, 'Belum ada lembaga terdaftar.'))
       )
     ];
   }
-
-  // Tampilan Dashboard Khusus Sekolah / Madrasah yang Dibuka (Lengkap + Bagan Persentase)
-  let selectedRombelChart = '';
-  let evalPeriode = 'harian';
 
   function renderLembagaDashboard() {
     const U = getUnitCfg(activeUnitId);
@@ -2417,17 +2807,15 @@ render();
     const kelasList = byUnit('kelas');
     const siswaAktif = byUnit('siswa').filter(s => s.status === 'Aktif');
     const guruList = byUnit('guru').filter(g => g.aktif === 'Aktif');
-    const targetList = byUnit('target_materi');
     const capaianList = byUnit('capaian_siswa');
     const presList = byUnit('presensi');
     const kegList = byUnit('kegiatan');
-    const jadwalList = byUnit('jadwal');
     const kasList = byUnit('kas');
 
-    // Hitung capaian per rombel/kelas
+    // Hitung capaian per rombel (gabungan Materi + 29 Karakter Luhur)
     const rombelStats = kelasList.map(k => {
       const sisKls = siswaAktif.filter(s => s.kelas === k.nama);
-      const tgsKls = targetList.filter(t => t.kelas === k.nama);
+      const tgsKls = getCombinedTargetsForRombel(k.nama);
       let pct = 0;
       if (sisKls.length && tgsKls.length) {
         let sumPct = 0;
@@ -2440,28 +2828,21 @@ render();
       return { nama: k.nama, wali: k.wali || '-', jmlSiswa: sisKls.length, jmlMateri: tgsKls.length, pct };
     });
 
-    // Rata-rata capaian seluruh siswa di lembaga ini
-    const avgAllSiswa = rombelStats.length
-      ? (rombelStats.reduce((a, b) => a + b.pct, 0) / rombelStats.length)
-      : 0;
+    const avgAllSiswa = rombelStats.length ? (rombelStats.reduce((a, b) => a + b.pct, 0) / rombelStats.length) : 0;
 
     if (!selectedRombelChart && kelasList.length) selectedRombelChart = kelasList[0].nama;
-    if (selectedRombelChart && !kelasList.some(k => k.nama === selectedRombelChart) && kelasList.length) {
-      selectedRombelChart = kelasList[0].nama;
-    }
+    if (selectedRombelChart && !kelasList.some(k => k.nama === selectedRombelChart) && kelasList.length) selectedRombelChart = kelasList[0].nama;
 
-    // Hitung capaian per individu siswa pada rombel terpilih
     const sisIndividu = siswaAktif
       .filter(s => !selectedRombelChart || s.kelas === selectedRombelChart)
       .map(s => {
-        const tgs = targetList.filter(t => t.kelas === s.kelas);
+        const tgs = getCombinedTargetsForRombel(s.kelas);
         const done = tgs.filter(t => capaianList.some(c => c.nis === s.nis && c.targetId === t.id && c.tuntas)).length;
         const pct = tgs.length ? (done / tgs.length) * 100 : 0;
         return { s, done, total: tgs.length, pct };
       })
       .sort((a, b) => b.pct - a.pct);
 
-    // Filter Rekap Evaluasi Kegiatan Harian / Mingguan / Bulanan sesuai jadwal masuk
     const now = new Date();
     const todayStr = today();
     const weekAgoStr = new Date(now.getTime() - 7 * 86400000).toISOString().slice(0, 10);
@@ -2480,13 +2861,9 @@ render();
       if (evalPeriode === 'mingguan') return tgl >= weekAgoStr && tgl <= todayStr;
       return tgl.startsWith(monthPrefix);
     });
-    const hadirPct = presFiltered.length
-      ? (presFiltered.filter(p => p.st === 'Hadir').length / presFiltered.length) * 100
-      : 0;
-
+    const hadirPct = presFiltered.length ? (presFiltered.filter(p => p.st === 'Hadir').length / presFiltered.length) * 100 : 0;
     const saldoKas = kasList.reduce((a, b) => a + num(b.masuk) - num(b.keluar), 0);
 
-    // Header Banner Lembaga
     const hero = el('div', { class: 'unit-hero' },
       el('div', {},
         el('div', { style: 'font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.9' }, `KODE: ${uObj.kode || '-'} • JENJANG: ${U.jenjang}`),
@@ -2497,50 +2874,40 @@ render();
         ROLE() === 'superadmin' ? el('button', {
           class: 'btn o',
           style: 'background:#fff;color:var(--pri)',
-          onclick: () => {
-            setUnitMode(false);
-            view = 'dash';
-            render(false);
-          }
+          onclick: () => { setUnitMode(false); view = 'dash'; render(false); }
         }, '⬅️ Kembali ke Daftar Pusat') : null,
-        el('button', { class: 'btn', style: 'background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4)', onclick: () => { view = 'targetmateri'; render(false); } }, '🎯 Kelola Target Materi')
+        el('button', { class: 'btn', style: 'background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4)', onclick: () => { view = 'karakter29'; render(false); } }, '🌟 29 Karakter Luhur'),
+        el('button', { class: 'btn', style: 'background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4)', onclick: () => { view = 'targetmateri'; render(false); } }, '🎯 Target Rombel')
       )
     );
 
-    // Kartu Ringkasan Utama Lembaga
     const summaryCards = el('div', { class: 'cards' },
       el('div', { class: 'card' }, el('b', {}, kelasList.length), el('span', {}, 'Total Rombel / Kelas')),
       el('div', { class: 'card' }, el('b', {}, siswaAktif.length), el('span', {}, 'Siswa / Santri Aktif')),
-      el('div', { class: 'card' }, el('b', {}, guruList.length), el('span', {}, 'Pengurus / Guru & Tendik')),
-      el('div', { class: 'card' }, el('b', {}, avgAllSiswa.toFixed(1) + '%'), el('span', {}, `Capaian Target (Std ${U.targetMateriPct}%)`)),
+      el('div', { class: 'card' }, el('b', {}, guruList.length), el('span', {}, 'Pegawai & Pengurus')),
+      el('div', { class: 'card' }, el('b', {}, avgAllSiswa.toFixed(1) + '%'), el('span', {}, 'Capaian Materi + 29 Karakter')),
       el('div', { class: 'card' }, el('b', {}, hadirPct.toFixed(1) + '%'), el('span', {}, `Kehadiran (${evalPeriode.toUpperCase()})`)),
       el('div', { class: 'card' }, el('b', {}, rp(saldoKas)), el('span', {}, 'Saldo Kas Lembaga'))
     );
 
-    // Bagan 1: Capaian Persentase Per Rombel / Kelas
     const chartRombel = el('div', { class: 'chart-box' },
       el('div', { class: 'chart-title' },
-        el('span', {}, '📊 Bagan Capaian Materi per Rombel / Kelas (%)'),
-        el('span', { class: 'badge' }, `Target Minimal: ${U.targetMateriPct}%`)
+        el('span', {}, '📊 Bagan Capaian Target per Rombel / Kelas (%)'),
+        el('span', { class: 'badge' }, `Standar: ${U.targetMateriPct}%`)
       ),
-      el('p', { class: 'sub', style: 'margin:2px 0 12px' }, 'Klik nama rombel untuk memfilter bagan individu di sebelahnya.'),
+      el('p', { class: 'sub', style: 'margin:2px 0 12px' }, 'Mencakup target materi rombel & 29 Karakter Luhur. Klik rombel untuk melihat bagan individu.'),
       rombelStats.length ? rombelStats.map(r => {
         const cls = r.pct >= U.targetMateriPct ? 'ok' : (r.pct >= U.targetMateriPct - 15 ? 'warn' : 'dan');
-        return el('div', {
-          class: 'bar-row',
-          style: 'cursor:pointer',
-          onclick: () => { selectedRombelChart = r.nama; render(true); }
-        },
+        return el('div', { class: 'bar-row', style: 'cursor:pointer', onclick: () => { selectedRombelChart = r.nama; render(true); } },
           el('div', { class: 'bar-head' },
             el('span', {}, `🏛️ ${r.nama} (${r.jmlSiswa} siswa • ${r.jmlMateri} target)`),
             el('span', { style: 'color:var(--pri)' }, `${r.pct.toFixed(1)}%`)
           ),
           el('div', { class: 'bar-track' }, el('div', { class: 'bar-fill ' + cls, style: `width:${Math.min(100, r.pct).toFixed(1)}%` }))
         );
-      }) : el('div', { class: 'empty' }, 'Belum ada data rombel/kelas di lembaga ini.')
+      }) : el('div', { class: 'empty' }, 'Belum ada rombel/kelas di lembaga ini.')
     );
 
-    // Bagan 2: Capaian Persentase Per Individu Siswa
     const pickRombel = el('select', {
       style: 'max-width:170px;padding:4px 8px;font-size:12px',
       onchange: e => { selectedRombelChart = e.target.value; render(true); }
@@ -2552,12 +2919,12 @@ render();
         el('span', {}, '🎒 Bagan Capaian per Individu Siswa (%)'),
         kelasList.length ? pickRombel : null
       ),
-      el('p', { class: 'sub', style: 'margin:2px 0 12px' }, 'Persentase ketuntasan materi setiap siswa secara individu.'),
+      el('p', { class: 'sub', style: 'margin:2px 0 12px' }, 'Persentase ketuntasan materi & 29 Karakter Luhur tiap siswa.'),
       sisIndividu.length ? sisIndividu.map(item => {
         const cls = item.pct >= U.targetMateriPct ? 'ok' : (item.pct >= U.targetMateriPct - 15 ? 'warn' : 'dan');
         return el('div', { class: 'bar-row' },
           el('div', { class: 'bar-head' },
-            el('span', {}, `${item.s.nama} (${item.done}/${item.total} materi)`),
+            el('span', {}, `${item.s.nama} (${item.done}/${item.total} target)`),
             el('span', {}, `${item.pct.toFixed(1)}%`)
           ),
           el('div', { class: 'bar-track' }, el('div', { class: 'bar-fill ' + cls, style: `width:${Math.min(100, item.pct).toFixed(1)}%` }))
@@ -2565,7 +2932,6 @@ render();
       }) : el('div', { class: 'empty' }, 'Belum ada siswa aktif pada rombel ini.')
     );
 
-    // Struktur Pegawai / Pengurus & Daftar Rombel Lembaga
     const strukturSection = el('div', { class: 'grid-2' },
       el('div', { class: 'paper' },
         el('div', { style: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:10px' },
@@ -2575,7 +2941,7 @@ render();
         el('div', { class: 'tw' }, guruList.length ? el('table', {},
           el('thead', {}, el('tr', {}, ['Nama', 'Jabatan / Tugas', 'Bidang'].map(h => el('th', {}, h)))),
           el('tbody', {}, guruList.map(g => el('tr', {}, el('td', {}, el('b', {}, g.nama)), el('td', {}, g.tugas || g.sts || '-'), el('td', {}, g.mapel || '-'))))
-        ) : el('div', { class: 'empty' }, 'Belum ada data pengurus/guru di lembaga ini.'))
+        ) : el('div', { class: 'empty' }, 'Belum ada pengurus/pegawai di lembaga ini.'))
       ),
       el('div', { class: 'paper' },
         el('div', { style: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:10px' },
@@ -2589,10 +2955,9 @@ render();
       )
     );
 
-    // Rekap Evaluasi Kegiatan Harian / Mingguan / Bulanan Sesuai Jadwal Masuk
     const evalSection = el('div', { class: 'paper' },
       el('div', { style: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px' },
-        el('h3', { style: 'margin:0;color:var(--pri)' }, '📅 Rekap Evaluasi Kegiatan & Jadwal Masuk Lembaga'),
+        el('h3', { style: 'margin:0;color:var(--pri)' }, '📅 Rekap Evaluasi Kegiatan Harian / Mingguan / Bulanan'),
         el('div', { style: 'display:flex;gap:6px' },
           ['harian', 'mingguan', 'bulanan'].map(per => el('button', {
             class: 'btn s ' + (evalPeriode === per ? '' : 'o'),
@@ -2601,10 +2966,9 @@ render();
         )
       ),
       el('div', { class: 'note', style: 'margin-bottom:12px' },
-        `Periode Evaluasi: `, el('b', {}, evalPeriode.toUpperCase()),
-        ` • Jumlah Agenda Kegiatan: `, el('b', {}, kegFiltered.length),
-        ` • Rekaman Kehadiran Masuk: `, el('b', {}, `${presFiltered.filter(p => p.st === 'Hadir').length} Hadir dari ${presFiltered.length} catatan (${hadirPct.toFixed(1)}%)`),
-        jadwalList.length ? ` • Jadwal Terdaftar: ${jadwalList.length} sesi` : ''
+        `Periode: `, el('b', {}, evalPeriode.toUpperCase()),
+        ` • Agenda Kegiatan: `, el('b', {}, kegFiltered.length),
+        ` • Kehadiran Masuk: `, el('b', {}, `${presFiltered.filter(p => p.st === 'Hadir').length} Hadir dari ${presFiltered.length} catatan (${hadirPct.toFixed(1)}%)`)
       ),
       el('div', { class: 'tw' }, kegFiltered.length ? el('table', {},
         el('thead', {}, el('tr', {}, ['Tanggal', 'Nama Kegiatan', 'Kategori', 'Penanggung Jawab', 'Status'].map(h => el('th', {}, h)))),
@@ -2615,128 +2979,115 @@ render();
           el('td', {}, k.pj || '-'),
           el('td', {}, el('span', { class: 'badge ' + (k.status === 'Terlaksana' ? 'ok' : 'warn') }, k.status || 'Terjadwal'))
         )))
-      ) : el('div', { class: 'empty' }, `Belum ada agenda kegiatan tercatat pada periode ${evalPeriode} ini.`))
+      ) : el('div', { class: 'empty' }, `Belum ada agenda kegiatan pada periode ${evalPeriode} ini.`))
     );
 
     return [
       hero,
       summaryCards,
+      renderRealtimeAttendanceBox(),
       el('div', { class: 'grid-2' }, chartRombel, chartIndividu),
       strukturSection,
       evalSection
     ];
   }
 
-  // Bungkus fungsi render asli agar mendukung Mode Pusat vs Mode Lembaga & Anti-Loncat Scroll
+  // ==========================================================================
+  // INTERCEPTOR RENDER UTAMA
+  // ==========================================================================
   if (typeof window.render === 'function') {
     const origRender = window.render;
     window.render = function (keepScroll) {
       ensureStrictIsolation();
 
-      // Simpan posisi scroll sidebar kiri sebelum di-render ulang
       const navBoxBefore = document.querySelector('#nav .nav-scroll') || document.getElementById('nav');
-      if (navBoxBefore && navBoxBefore.scrollTop > 0) {
-        savedSidebarScroll = navBoxBefore.scrollTop;
-      }
+      if (navBoxBefore && navBoxBefore.scrollTop > 0) savedSidebarScroll = navBoxBefore.scrollTop;
 
-      // Jalankan render asli (mempertahankan logo PPG & tema asli sepenuhnya)
+      // Redirect jika user klik menu lama 'tahfidz'
+      if (view === 'tahfidz') view = 'karakter29';
+
+      // Tangani view baru sebelum origRender agar tidak error jika M[view] tidak ada
+      const isCustomView = (view === 'karakter29' || view === 'targetmateri');
+      const savedView = view;
+      if (isCustomView) view = 'dash';
+
       origRender.apply(this, arguments);
 
+      view = savedView;
       const role = typeof ROLE === 'function' ? ROLE() : null;
       if (!role) return;
 
-      // Non-superadmin selalu otomatis berada di dalam lembaga masing-masing
-      if (role !== 'superadmin' && !inUnitMode) {
-        setUnitMode(true);
-      }
+      if (role !== 'superadmin' && !inUnitMode) setUnitMode(true);
 
-      // Sesuaikan tampilan sidebar kiri & konten utama berdasarkan Mode Pusat vs Mode Lembaga
       const navEl = document.getElementById('nav');
       const mainBody = document.querySelector('#main .main-body');
 
       if (role === 'superadmin' && !inUnitMode) {
-        // MODE PUSAT: Sidebar kiri simpel (hanya menu pusat)
         if (navEl) {
           const scrollArea = navEl.querySelector('.nav-scroll');
           if (scrollArea) {
             scrollArea.replaceChildren(
               el('h2', {}, 'MENU UTAMA PUSAT'),
-              el('button', {
-                type: 'button',
-                class: 'nav-btn' + (view === 'dash' ? ' on' : ''),
-                onclick: () => { view = 'dash'; render(false); }
-              }, '🏛️ Dashboard & Daftar Lembaga'),
-              el('button', {
-                type: 'button',
-                class: 'nav-btn' + (view === 'unit' ? ' on' : ''),
-                onclick: () => { view = 'unit'; render(false); }
-              }, '🏫 Kelola Sekolah / Madrasah'),
-              el('button', {
-                type: 'button',
-                class: 'nav-btn' + (view === 'persetujuan' ? ' on' : ''),
-                onclick: () => { view = 'persetujuan'; render(false); }
-              }, '🔔 Persetujuan Pusat'),
-              el('button', {
-                type: 'button',
-                class: 'nav-btn' + (view === 'akun' ? ' on' : ''),
-                onclick: () => { view = 'akun'; render(false); }
-              }, '🔐 Manajemen Akun Pusat'),
-              el('button', {
-                type: 'button',
-                class: 'nav-btn' + (view === 'set' ? ' on' : ''),
-                onclick: () => { view = 'set'; render(false); }
-              }, '⚙️ Pengaturan Pusat')
+              el('button', { type: 'button', class: 'nav-btn' + (view === 'dash' ? ' on' : ''), onclick: () => { view = 'dash'; render(false); } }, '🏛️ Dashboard & Daftar Lembaga'),
+              el('button', { type: 'button', class: 'nav-btn' + (view === 'unit' ? ' on' : ''), onclick: () => { view = 'unit'; render(false); } }, '🏫 Kelola Sekolah / Madrasah'),
+              el('button', { type: 'button', class: 'nav-btn' + (view === 'persetujuan' ? ' on' : ''), onclick: () => { view = 'persetujuan'; render(false); } }, '🔔 Persetujuan Pusat'),
+              el('button', { type: 'button', class: 'nav-btn' + (view === 'akun' ? ' on' : ''), onclick: () => { view = 'akun'; render(false); } }, '🔐 Manajemen Akun Pusat'),
+              el('button', { type: 'button', class: 'nav-btn' + (view === 'set' ? ' on' : ''), onclick: () => { view = 'set'; render(false); } }, '⚙️ Pengaturan Pusat')
             );
           }
-          // Sembunyikan dropdown switcher lembaga di sidebar saat masih di beranda pusat agar simpel
           const switcher = navEl.querySelector('.unit-switcher');
           if (switcher) switcher.style.display = 'none';
         }
 
-        // Ganti isi dashboard utama dengan tampilan Pusat yang simpel
         if (view === 'dash' && mainBody) {
-          mainBody.replaceChildren(
-            el('div', { class: 'top' }, el('h2', {}, '🏛️ Pusat Kendali AyoNgaji')),
-            ...renderPusatHome()
-          );
+          mainBody.replaceChildren(el('div', { class: 'top' }, el('h2', {}, '🏛️ Pusat Kendali AyoNgaji')), ...renderPusatHome());
         }
       } else {
-        // MODE LEMBAGA: Tambahkan tombol kembali ke Pusat di atas menu kiri + Dashboard Lembaga Lengkap
-        if (navEl && role === 'superadmin') {
+        if (navEl) {
           const scrollArea = navEl.querySelector('.nav-scroll');
-          if (scrollArea && !scrollArea.querySelector('.btn-back-pusat')) {
-            const backBtn = el('button', {
-              type: 'button',
-              class: 'nav-btn btn-back-pusat',
-              style: 'background:var(--hl);color:var(--pri);font-weight:700;margin-bottom:8px;border:1px solid var(--bd)',
-              onclick: () => {
-                setUnitMode(false);
-                view = 'dash';
-                render(false);
+          if (scrollArea) {
+            // Ubah tombol menu "Tahfidz & Ibadah" menjadi "🌟 29 KARAKTER LUHUR"
+            scrollArea.querySelectorAll('.nav-btn').forEach(btn => {
+              if (btn.textContent.includes('Tahfidz')) {
+                btn.textContent = '🌟 29 KARAKTER LUHUR';
+                btn.className = 'nav-btn' + (view === 'karakter29' ? ' on' : '');
+                btn.onclick = () => { view = 'karakter29'; render(false); };
               }
-            }, '⬅️ Kembali ke Menu Pusat');
-            scrollArea.prepend(backBtn);
+              if (btn.textContent.includes('Target Materi')) {
+                btn.className = 'nav-btn' + (view === 'targetmateri' ? ' on' : '');
+                btn.onclick = () => { view = 'targetmateri'; render(false); };
+              }
+            });
+
+            if (role === 'superadmin' && !scrollArea.querySelector('.btn-back-pusat')) {
+              const backBtn = el('button', {
+                type: 'button',
+                class: 'nav-btn btn-back-pusat',
+                style: 'background:var(--hl);color:var(--pri);font-weight:700;margin-bottom:8px;border:1px solid var(--bd)',
+                onclick: () => { setUnitMode(false); view = 'dash'; render(false); }
+              }, '⬅️ Kembali ke Menu Pusat');
+              scrollArea.prepend(backBtn);
+            }
           }
         }
 
-        // Jika berada di dashboard lembaga, tampilkan Dashboard Lengkap + Bagan Persentase
-        if (view === 'dash' && mainBody) {
-          mainBody.replaceChildren(...renderLembagaDashboard());
+        if (mainBody) {
+          if (view === 'dash') mainBody.replaceChildren(...renderLembagaDashboard());
+          else if (view === 'karakter29') mainBody.replaceChildren(...renderKarakter29View());
+          else if (view === 'targetmateri') mainBody.replaceChildren(...renderEditableTargetMateriView());
+          else if (view === 'absen') {
+            mainBody.prepend(renderRealtimeAttendanceBox());
+          }
         }
       }
 
-      // Kembalikan posisi scroll sidebar kiri agar tidak loncat ke atas
       const navBoxAfter = document.querySelector('#nav .nav-scroll') || document.getElementById('nav');
-      if (navBoxAfter && savedSidebarScroll > 0) {
-        navBoxAfter.scrollTop = savedSidebarScroll;
-      }
+      if (navBoxAfter && savedSidebarScroll > 0) navBoxAfter.scrollTop = savedSidebarScroll;
     };
 
-    // Re-render sekali saat ekstensi aktif agar langsung menerapkan pemisahan mode
-    if (typeof ROLE === 'function' && ROLE()) {
-      window.render(true);
-    }
+    if (typeof ROLE === 'function' && ROLE()) window.render(true);
   }
 })();
 </script>
+</body>
 </html>
