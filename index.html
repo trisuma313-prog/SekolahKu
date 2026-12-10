@@ -2994,8 +2994,8 @@ render();
     ];
   }
 
-  // ==========================================================================
-  // INTERCEPTOR RENDER UTAMA
+ // ==========================================================================
+  // INTERCEPTOR RENDER UTAMA (KUNCI ISOLASI LEMBAGA & PEMISAH MENU PUSAT)
   // ==========================================================================
   if (typeof window.render === 'function') {
     const origRender = window.render;
@@ -3005,10 +3005,22 @@ render();
       const navBoxBefore = document.querySelector('#nav .nav-scroll') || document.getElementById('nav');
       if (navBoxBefore && navBoxBefore.scrollTop > 0) savedSidebarScroll = navBoxBefore.scrollTop;
 
-      // Redirect jika user klik menu lama 'tahfidz'
+      const role = typeof ROLE === 'function' ? ROLE() : null;
+
+      // Kunci ketat akses: selain superadmin wajib terkunci di lembaganya sendiri & tidak boleh buka menu pusat
+      if (role && role !== 'superadmin') {
+        if (SESSION && SESSION.unitId) activeUnitId = SESSION.unitId;
+        setUnitMode(true);
+        if (['unit', 'persetujuan', 'pengurus_pusat'].includes(view)) view = 'dash';
+      }
+
+      // Saat superadmin sudah masuk ke dalam lembaga (inUnitMode = true), menu pusat juga disembunyikan
+      if (role === 'superadmin' && inUnitMode && ['unit', 'persetujuan', 'pengurus_pusat'].includes(view)) {
+        view = 'dash';
+      }
+
       if (view === 'tahfidz') view = 'karakter29';
 
-      // Tangani view baru sebelum origRender agar tidak error jika M[view] tidak ada
       const isCustomView = (view === 'karakter29' || view === 'targetmateri');
       const savedView = view;
       if (isCustomView) view = 'dash';
@@ -3016,23 +3028,21 @@ render();
       origRender.apply(this, arguments);
 
       view = savedView;
-      const role = typeof ROLE === 'function' ? ROLE() : null;
       if (!role) return;
-
-      if (role !== 'superadmin' && !inUnitMode) setUnitMode(true);
 
       const navEl = document.getElementById('nav');
       const mainBody = document.querySelector('#main .main-body');
 
       if (role === 'superadmin' && !inUnitMode) {
+        // MODE PUSAT (Hanya Admin Utama yang bisa melihat daftar sekolah/madrasah & menu pusat)
         if (navEl) {
           const scrollArea = navEl.querySelector('.nav-scroll');
           if (scrollArea) {
             scrollArea.replaceChildren(
               el('h2', {}, 'MENU UTAMA PUSAT'),
               el('button', { type: 'button', class: 'nav-btn' + (view === 'dash' ? ' on' : ''), onclick: () => { view = 'dash'; render(false); } }, '🏛️ Dashboard & Daftar Lembaga'),
-              el('button', { type: 'button', class: 'nav-btn' + (view === 'unit' ? ' on' : ''), onclick: () => { view = 'unit'; render(false); } }, '🏫 Kelola Sekolah / Madrasah'),
-              el('button', { type: 'button', class: 'nav-btn' + (view === 'persetujuan' ? ' on' : ''), onclick: () => { view = 'persetujuan'; render(false); } }, '🔔 Persetujuan Pusat'),
+              el('button', { type: 'button', class: 'nav-btn' + (view === 'unit' ? ' on' : ''), onclick: () => { view = 'unit'; render(false); } }, '🏫 Daftar Sekolah / Madrasah / Rombel'),
+              el('button', { type: 'button', class: 'nav-btn' + (view === 'persetujuan' ? ' on' : ''), onclick: () => { view = 'persetujuan'; render(false); } }, '🔔 Persetujuan Admin Utama'),
               el('button', { type: 'button', class: 'nav-btn' + (view === 'akun' ? ' on' : ''), onclick: () => { view = 'akun'; render(false); } }, '🔐 Manajemen Akun Pusat'),
               el('button', { type: 'button', class: 'nav-btn' + (view === 'set' ? ' on' : ''), onclick: () => { view = 'set'; render(false); } }, '⚙️ Pengaturan Pusat')
             );
@@ -3045,10 +3055,28 @@ render();
           mainBody.replaceChildren(el('div', { class: 'top' }, el('h2', {}, '🏛️ Pusat Kendali AyoNgaji')), ...renderPusatHome());
         }
       } else {
+        // MODE LEMBAGA: Hanya menampilkan menu milik sekolah/madrasah yang sedang dibuka
         if (navEl) {
+          // Sembunyikan dropdown switcher agar tidak salah pindah lembaga saat mengedit data
+          const switcher = navEl.querySelector('.unit-switcher');
+          if (switcher) switcher.style.display = 'none';
+
           const scrollArea = navEl.querySelector('.nav-scroll');
           if (scrollArea) {
-            // Ubah tombol menu "Tahfidz & Ibadah" menjadi "🌟 29 KARAKTER LUHUR"
+            // Hapus grup heading & tombol menu tingkat pusat dari sidebar lembaga
+            Array.from(scrollArea.children).forEach(node => {
+              const txt = (node.textContent || '').trim();
+              if (
+                node.tagName === 'H2' && txt.toUpperCase().includes('PUSAT') ||
+                txt.includes('Daftar Sekolah') ||
+                txt.includes('Pengurus Pusat') ||
+                txt.includes('Persetujuan')
+              ) {
+                node.remove();
+              }
+            });
+
+            // Ubah tombol "Tahfidz & Ibadah" menjadi "🌟 29 KARAKTER LUHUR" & hubungkan Target Materi
             scrollArea.querySelectorAll('.nav-btn').forEach(btn => {
               if (btn.textContent.includes('Tahfidz')) {
                 btn.textContent = '🌟 29 KARAKTER LUHUR';
@@ -3061,6 +3089,7 @@ render();
               }
             });
 
+            // Khusus Admin Utama Pusat, sediakan tombol kembali ke Menu Pusat
             if (role === 'superadmin' && !scrollArea.querySelector('.btn-back-pusat')) {
               const backBtn = el('button', {
                 type: 'button',
