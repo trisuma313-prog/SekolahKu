@@ -3026,18 +3026,23 @@ render();
     reader.readAsDataURL(file);
   }
 
-  // Deteksi rombel yang diampu oleh guru yang sedang login (jika role === 'guru')
+  // Deteksi rombel yang diampu oleh guru yang sedang login (strict per guru)
   function getAllowedRombelsForCurrentUser() {
     const allKelas = byUnit('kelas');
     const role = typeof ROLE === 'function' ? ROLE() : '';
-    if (role !== 'guru' || !SESSION || !SESSION.nama) return allKelas;
-    const namaGuru = SESSION.nama.trim().toLowerCase();
-    const myKelas = allKelas.filter(k => (k.wali || '').trim().toLowerCase().includes(namaGuru));
+    if (role !== 'guru' || !SESSION) return allKelas;
+    const namaGuru = (SESSION.nama || '').trim().toLowerCase();
+    const emailGuru = (SESSION.email || '').trim().toLowerCase();
+    const guruRecord = byUnit('guru').find(g =>
+      (emailGuru && (g.email || '').trim().toLowerCase() === emailGuru) ||
+      (namaGuru && (g.nama || '').trim().toLowerCase() === namaGuru)
+    );
+    const targetNama = guruRecord ? (guruRecord.nama || '').trim().toLowerCase() : namaGuru;
+    const myKelas = allKelas.filter(k => targetNama && (k.wali || '').trim().toLowerCase().includes(targetNama));
     const jadwalKelasNames = byUnit('jadwal')
-      .filter(j => (j.guru || '').trim().toLowerCase().includes(namaGuru))
+      .filter(j => targetNama && (j.guru || '').trim().toLowerCase().includes(targetNama))
       .map(j => j.kelas);
-    const gabungan = allKelas.filter(k => myKelas.some(m => m.id === k.id) || jadwalKelasNames.includes(k.nama));
-    return gabungan.length ? gabungan : allKelas;
+    return allKelas.filter(k => myKelas.some(m => m.id === k.id) || jadwalKelasNames.includes(k.nama));
   }
 
   // Rekam kehadiran otomatis dari Biometrik / Barcode Scanner
@@ -3375,14 +3380,18 @@ render();
   }
 
   // ==========================================================================
-  // HALAMAN BIODATA LENGKAP & PEMBARUAN FOTO PROFIL PEGAWAI & SISWA
+  // HALAMAN BIODATA LENGKAP & PEMBARUAN FOTO PROFIL (ISOLASI PRIBADI)
   // ==========================================================================
   function renderBiodataLengkapView() {
     const U = getUnitCfg(activeUnitId);
+    const role = typeof ROLE === 'function' ? ROLE() : '';
     const q = bioSearch.trim().toLowerCase();
 
-    const openEditBiodataModal = (tipe, item) => {
-      let currentFoto = (item && item.foto) || '';
+    const buildBiodataFormCard = (tipe, item, isSelfOnly) => {
+      if (!item) {
+        return el('div', { class: 'empty' }, 'Data biodata pribadi Anda belum terdaftar di unit ini. Hubungi Admin Lembaga.');
+      }
+      let currentFoto = item.foto || '';
       const previewImg = el('img', {
         src: currentFoto || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" rx="48" fill="%23e2e8f0"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="34">👤</text></svg>',
         style: 'width:92px;height:92px;border-radius:50%;object-fit:cover;border:3px solid var(--pri);background:#f1f5f9'
@@ -3396,56 +3405,59 @@ render();
         }
       });
 
-      const inpNama = el('input', { value: (item && item.nama) || '' });
-      const inpIdNo = el('input', { value: (item && (tipe === 'siswa' ? item.nis : item.nip)) || '', placeholder: tipe === 'siswa' ? 'NIS / NISN' : 'NIP / NUPTK / ID Pegawai' });
-      const inpNik = el('input', { value: (item && item.nik) || '', placeholder: '16 digit NIK KTP/KK' });
+      const inpNama = el('input', { value: item.nama || '', disabled: isSelfOnly && tipe === 'siswa' });
+      const inpIdNo = el('input', { value: (tipe === 'siswa' ? item.nis : item.nip) || '', disabled: isSelfOnly, placeholder: tipe === 'siswa' ? 'NIS / NISN' : 'NIP / NUPTK' });
+      const inpNik = el('input', { value: item.nik || '', placeholder: '16 digit NIK KTP/KK' });
       const inpJk = el('select', {}, ['Laki-laki', 'Perempuan'].map(o => el('option', { value: o }, o)));
-      inpJk.value = (item && item.jk) || 'Laki-laki';
-      const inpTtl = el('input', { value: (item && item.ttl) || '', placeholder: 'Contoh: Lumajang, 12 Mei 2012' });
-      const inpHp = el('input', { value: (item && (item.hp || item.wa)) || '', placeholder: '08xxxxxxxxxx' });
+      inpJk.value = item.jk || 'Laki-laki';
+      const inpTtl = el('input', { value: item.ttl || '', placeholder: 'Contoh: Lumajang, 12 Mei 2012' });
+      const inpHp = el('input', { value: (item.hp || item.wa) || '', placeholder: '08xxxxxxxxxx' });
+      const inpEmail = el('input', { value: item.email || (SESSION && isSelfOnly ? (SESSION.email || '') : ''), placeholder: 'email@domain.com' });
       const inpAlamat = el('textarea', { rows: 2, placeholder: 'Alamat lengkap domisili (Dusun, RT/RW, Desa, Kecamatan)...' });
-      inpAlamat.value = (item && item.alamat) || '';
+      inpAlamat.value = item.alamat || '';
 
-      // Field khusus Siswa vs Pegawai
       const kelasOpts = byUnit('kelas').map(k => k.nama);
       const inpKelasOrJabatan = tipe === 'siswa'
-        ? el('select', {}, kelasOpts.map(k => el('option', { value: k }, k)))
-        : el('input', { value: (item && (item.tugas || item.sts)) || '', placeholder: 'Jabatan / Tugas (Kepala, Guru, TU, Bendahara...)' });
-      if (tipe === 'siswa' && item && item.kelas) inpKelasOrJabatan.value = item.kelas;
+        ? el('select', { disabled: isSelfOnly }, kelasOpts.map(k => el('option', { value: k }, k)))
+        : el('input', { value: (item.tugas || item.sts) || '', disabled: isSelfOnly, placeholder: 'Jabatan / Tugas' });
+      if (tipe === 'siswa' && item.kelas) inpKelasOrJabatan.value = item.kelas;
 
       const inpExtra1 = el('input', {
-        value: (item && (tipe === 'siswa' ? item.ayah : item.pendidikan)) || '',
+        value: (tipe === 'siswa' ? item.ayah : item.pendidikan) || '',
         placeholder: tipe === 'siswa' ? 'Nama Ayah / Wali' : 'Pendidikan Terakhir (S1, Pondok, dll.)'
       });
       const inpExtra2 = el('input', {
-        value: (item && (tipe === 'siswa' ? item.ibu : item.mapel)) || '',
+        value: (tipe === 'siswa' ? item.ibu : item.mapel) || '',
         placeholder: tipe === 'siswa' ? 'Nama Ibu Kandung' : 'Bidang Keahlian / Mata Pelajaran'
       });
 
-      $('#box').replaceChildren(
-        el('h3', { style: 'margin:0 0 12px;color:var(--pri)' }, `🪪 Biodata Lengkap & Foto Profil ${tipe === 'siswa' ? 'Siswa / Santri' : 'Pegawai / Pengurus'}`),
-        el('div', { style: 'display:flex;gap:14px;align-items:center;margin-bottom:14px;padding:10px;background:var(--hl);border-radius:12px' },
+      return el('div', { class: 'paper' },
+        el('h3', { style: 'margin:0 0 12px;color:var(--pri)' }, isSelfOnly
+          ? `🪪 Profil & Biodata Pribadi Saya (${item.nama})`
+          : `🪪 Biodata Lengkap & Foto Profil ${tipe === 'siswa' ? 'Siswa / Santri' : 'Pegawai / Pengurus'}`),
+        el('div', { style: 'display:flex;gap:14px;align-items:center;margin-bottom:14px;padding:12px;background:var(--hl);border-radius:12px' },
           previewImg,
           el('div', {},
-            el('b', { style: 'display:block;margin-bottom:4px' }, '📸 Perbarui Foto Profil (Otomatis Terkompresi)'),
+            el('b', { style: 'display:block;margin-bottom:4px' }, '📸 Perbarui Foto Profil Saya'),
             inpFoto,
-            el('small', { style: 'display:block;color:var(--mut);margin-top:4px' }, 'Gunakan foto terbaru agar mudah dikenali di kartu identitas & absensi.')
+            el('small', { style: 'display:block;color:var(--mut);margin-top:4px' }, 'Foto otomatis dikompresi ringan dan hanya tampil pada akun Anda & laporan resmi lembaga.')
           )
         ),
         el('div', { class: 'fg' },
-          el('div', { class: 'w' }, el('label', {}, 'Nama Lengkap (Beserta Gelar jika ada)'), inpNama),
+          el('div', { class: 'w' }, el('label', {}, 'Nama Lengkap'), inpNama),
           el('div', {}, el('label', {}, tipe === 'siswa' ? 'NIS / NISN' : 'NIP / ID Pegawai'), inpIdNo),
           el('div', {}, el('label', {}, 'NIK (KTP / KK)'), inpNik),
           el('div', {}, el('label', {}, 'Jenis Kelamin'), inpJk),
           el('div', {}, el('label', {}, 'Tempat, Tanggal Lahir'), inpTtl),
           el('div', {}, el('label', {}, tipe === 'siswa' ? 'Rombel / Kelas' : 'Jabatan / Tugas'), inpKelasOrJabatan),
           el('div', {}, el('label', {}, 'No. HP / WhatsApp Aktif'), inpHp),
+          el('div', {}, el('label', {}, 'Email Akun'), inpEmail),
           el('div', {}, el('label', {}, tipe === 'siswa' ? 'Nama Ayah / Wali' : 'Pendidikan Terakhir'), inpExtra1),
           el('div', {}, el('label', {}, tipe === 'siswa' ? 'Nama Ibu Kandung' : 'Bidang / Mapel'), inpExtra2),
           el('div', { class: 'w' }, el('label', {}, 'Alamat Lengkap'), inpAlamat)
         ),
         el('div', { style: 'display:flex;gap:8px;margin-top:16px;justify-content:flex-end' },
-          el('button', { class: 'btn o', onclick: closeM }, 'Batal'),
+          !isSelfOnly ? el('button', { class: 'btn o', onclick: closeM }, 'Batal') : null,
           el('button', {
             class: 'btn',
             onclick: () => {
@@ -3461,6 +3473,7 @@ render();
                     ttl: inpTtl.value.trim(),
                     kelas: inpKelasOrJabatan.value,
                     hp: inpHp.value.trim(),
+                    email: inpEmail.value.trim(),
                     ayah: inpExtra1.value.trim(),
                     ibu: inpExtra2.value.trim(),
                     alamat: inpAlamat.value.trim(),
@@ -3480,6 +3493,7 @@ render();
                     ttl: inpTtl.value.trim(),
                     tugas: inpKelasOrJabatan.value.trim(),
                     hp: inpHp.value.trim(),
+                    email: inpEmail.value.trim(),
                     pendidikan: inpExtra1.value.trim(),
                     mapel: inpExtra2.value.trim(),
                     alamat: inpAlamat.value.trim(),
@@ -3489,13 +3503,47 @@ render();
                   persistAll('guru');
                 }
               }
-              closeM();
-              toast('✅ Biodata lengkap & foto profil berhasil diperbarui!');
+              if (!isSelfOnly) closeM();
+              toast('✅ Biodata & foto profil berhasil diperbarui!');
               render(true);
             }
           }, '💾 Simpan Biodata & Foto')
         )
       );
+    };
+
+    // ISOLASI PENUH UNTUK GURU: Hanya membuka biodata dirinya sendiri
+    if (role === 'guru') {
+      const namaUser = (SESSION && SESSION.nama || '').trim().toLowerCase();
+      const emailUser = (SESSION && SESSION.email || '').trim().toLowerCase();
+      const myGuru = byUnit('guru').find(g =>
+        (emailUser && (g.email || '').trim().toLowerCase() === emailUser) ||
+        (namaUser && (g.nama || '').trim().toLowerCase() === namaUser)
+      );
+      return [
+        el('div', { class: 'top' }, el('h2', {}, '🪪 Biodata & Foto Profil Pribadi')),
+        buildBiodataFormCard('pegawai', myGuru, true)
+      ];
+    }
+
+    // ISOLASI PENUH UNTUK SISWA / WALI: Hanya membuka biodata dirinya sendiri
+    if (role === 'siswa' || role === 'wali') {
+      const namaUser = (SESSION && SESSION.nama || '').trim().toLowerCase();
+      const emailUser = (SESSION && SESSION.email || '').trim().toLowerCase();
+      const mySiswa = byUnit('siswa').find(s =>
+        (SESSION && SESSION.nis && String(s.nis) === String(SESSION.nis)) ||
+        (emailUser && (s.email || '').trim().toLowerCase() === emailUser) ||
+        (namaUser && (s.nama || '').trim().toLowerCase() === namaUser)
+      );
+      return [
+        el('div', { class: 'top' }, el('h2', {}, '🪪 Biodata & Foto Profil Pribadi')),
+        buildBiodataFormCard('siswa', mySiswa, true)
+      ];
+    }
+
+    // MODE ADMIN: Bisa mengelola biodata seluruh siswa & pegawai di lembaga
+    const openEditBiodataModal = (tipe, item) => {
+      $('#box').replaceChildren(buildBiodataFormCard(tipe, item, false));
       $('#modal').style.display = 'flex';
     };
 
@@ -3593,11 +3641,13 @@ render();
   function renderSiswaPersonalDashboard() {
     const U = getUnitCfg(activeUnitId);
     const namaUser = (SESSION && SESSION.nama) ? SESSION.nama : '';
-    // Cocokkan data siswa berdasarkan NIS/kode akses atau nama
+   // Cocokkan data siswa secara ketat berdasarkan NIS, email akun, atau nama lengkap
+    const emailUser = (SESSION && SESSION.email) ? SESSION.email.trim().toLowerCase() : '';
     const sisObj = byUnit('siswa').find(s =>
       (SESSION && SESSION.nis && String(s.nis) === String(SESSION.nis)) ||
-      (s.nama || '').trim().toLowerCase() === namaUser.trim().toLowerCase()
-    ) || byUnit('siswa')[0];
+      (emailUser && (s.email || '').trim().toLowerCase() === emailUser) ||
+      (namaUser && (s.nama || '').trim().toLowerCase() === namaUser.trim().toLowerCase())
+    );
 
     if (!sisObj) {
       return [el('div', { class: 'empty' }, 'Data profil siswa belum terhubung ke akun ini. Hubungi Admin Lembaga.')];
@@ -3819,7 +3869,7 @@ render();
           }
         }
 
-        // JIKA LOGIN SEBAGAI GURU: Tampilkan sidebar ringkas & Dashboard Pribadi Guru
+        // JIKA LOGIN SEBAGAI GURU: Terkunci hanya pada lingkup kerja guru tersebut
         if (role === 'guru') {
           const saGuru = document.querySelector('#nav .nav-scroll');
           if (saGuru) {
@@ -3827,23 +3877,21 @@ render();
               el('h2', {}, 'RUANG KERJA GURU'),
               el('button', { type: 'button', class: 'nav-btn' + (view === 'dash' ? ' on' : ''), onclick: () => { view = 'dash'; render(false); } }, '🏠 Beranda & Absensi Rombel'),
               el('button', { type: 'button', class: 'nav-btn' + (view === 'guruform' ? ' on' : ''), onclick: () => { view = 'guruform'; render(false); } }, '📝 Input Materi & Nilai Rombel'),
-              el('button', { type: 'button', class: 'nav-btn' + (view === 'karakter29' ? ' on' : ''), onclick: () => { view = 'karakter29'; render(false); } }, '🌟 29 Karakter Luhur'),
               el('button', { type: 'button', class: 'nav-btn' + (view === 'biodata' ? ' on' : ''), onclick: () => { view = 'biodata'; render(false); } }, '🪪 Biodata & Foto Saya')
             );
           }
           if (mainBody) {
             if (view === 'guruform') mainBody.replaceChildren(...renderGuruRombelFormView());
-            else if (view === 'karakter29') mainBody.replaceChildren(...renderKarakter29View());
             else if (view === 'biodata') mainBody.replaceChildren(...renderBiodataLengkapView());
             else mainBody.replaceChildren(...renderGuruPersonalDashboard());
           }
         }
-        // JIKA LOGIN SEBAGAI SISWA / WALI: Tampilkan sidebar ringkas & Portal Pribadi Siswa
+        // JIKA LOGIN SEBAGAI SISWA / WALI: Terkunci hanya pada data pribadi siswa tersebut
         else if (role === 'siswa' || role === 'wali') {
           const saSiswa = document.querySelector('#nav .nav-scroll');
           if (saSiswa) {
             saSiswa.replaceChildren(
-              el('h2', {}, 'PORTAL SISWA / SANTRI'),
+              el('h2', {}, 'PORTAL PRIBADI SISWA'),
               el('button', { type: 'button', class: 'nav-btn' + (view === 'dash' ? ' on' : ''), onclick: () => { view = 'dash'; render(false); } }, '🏠 Beranda & Capaian Saya'),
               el('button', { type: 'button', class: 'nav-btn' + (view === 'biodata' ? ' on' : ''), onclick: () => { view = 'biodata'; render(false); } }, '🪪 Biodata & Foto Saya')
             );
