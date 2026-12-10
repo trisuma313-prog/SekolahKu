@@ -3554,7 +3554,8 @@ render();
       if (role === 'superadmin' && inUnitMode && ['unit', 'persetujuan', 'pengurus_pusat', 'akun', 'log'].includes(view)) {
         view = 'dash';
       }
-      if (!scrollArea.querySelector('.btn-guru-form')) {
+      const sa = document.querySelector('#nav .nav-scroll');
+         if (sa && !sa.querySelector('.btn-guru-form')) {
            const btnBio = el('button', {
              type: 'button',
              class: 'nav-btn btn-bio-lengkap' + (view === 'biodata' ? ' on' : ''),
@@ -3565,8 +3566,8 @@ render();
              class: 'nav-btn btn-guru-form' + (view === 'guruform' ? ' on' : ''),
              onclick: () => { view = 'guruform'; render(false); }
            }, '👩‍🏫 Form Guru Rombel');
-           scrollArea.prepend(btnBio);
-           scrollArea.prepend(btnGuru);
+           sa.prepend(btnBio);
+           sa.prepend(btnGuru);
          }
       if (view === 'tahfidz') view = 'karakter29';
 
