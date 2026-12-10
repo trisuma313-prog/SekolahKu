@@ -3007,15 +3007,15 @@ render();
 
       const role = typeof ROLE === 'function' ? ROLE() : null;
 
-      // Kunci ketat akses: selain superadmin wajib terkunci di lembaganya sendiri & tidak boleh buka menu pusat
+      // Kunci ketat akses: selain superadmin wajib terkunci di lembaganya sendiri & tidak boleh buka menu pusat/akun
       if (role && role !== 'superadmin') {
         if (SESSION && SESSION.unitId) activeUnitId = SESSION.unitId;
         setUnitMode(true);
-        if (['unit', 'persetujuan', 'pengurus_pusat'].includes(view)) view = 'dash';
+        if (['unit', 'persetujuan', 'pengurus_pusat', 'akun', 'log'].includes(view)) view = 'dash';
       }
 
-      // Saat superadmin sudah masuk ke dalam lembaga (inUnitMode = true), menu pusat juga disembunyikan
-      if (role === 'superadmin' && inUnitMode && ['unit', 'persetujuan', 'pengurus_pusat'].includes(view)) {
+      // Saat superadmin sudah masuk ke dalam lembaga (inUnitMode = true), menu pusat & akun rahasia juga disembunyikan
+      if (role === 'superadmin' && inUnitMode && ['unit', 'persetujuan', 'pengurus_pusat', 'akun', 'log'].includes(view)) {
         view = 'dash';
       }
 
@@ -3063,14 +3063,16 @@ render();
 
           const scrollArea = navEl.querySelector('.nav-scroll');
           if (scrollArea) {
-            // Hapus grup heading & tombol menu tingkat pusat dari sidebar lembaga
+           // Hapus menu tingkat pusat & menu privasi admin (Akun & Hak Lembaga / Riwayat) dari sidebar lembaga
             Array.from(scrollArea.children).forEach(node => {
               const txt = (node.textContent || '').trim();
               if (
-                node.tagName === 'H2' && txt.toUpperCase().includes('PUSAT') ||
+                (node.tagName === 'H2' && txt.toUpperCase().includes('PUSAT')) ||
                 txt.includes('Daftar Sekolah') ||
                 txt.includes('Pengurus Pusat') ||
-                txt.includes('Persetujuan')
+                txt.includes('Persetujuan') ||
+                txt.includes('Akun & Hak') ||
+                txt.includes('Riwayat Aktivitas')
               ) {
                 node.remove();
               }
